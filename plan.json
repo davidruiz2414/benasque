@@ -1,0 +1,493 @@
+{
+ "blocks": {
+  "rodilla": {
+   "t": "Ejercicios de rodilla",
+   "dur": "12-15 min",
+   "mat": "Un escalón o escalera, una pared y una esterilla",
+   "items": [
+    [
+     "Bajar del escalón (step-down)",
+     "3 series × 8 por pierna. Descanso 45 s",
+     "De pie sobre un escalón de 15-20 cm, baja el talón de la otra pierna hasta rozar el suelo en 3 segundos, sin dejarte caer, y vuelve a subir. La rodilla apunta al segundo dedo del pie, sin irse hacia dentro.",
+     "img/step-down.webp"
+    ],
+    [
+     "Sentadilla en la pared",
+     "3 series × 30-45 s. Descanso 45 s",
+     "Espalda apoyada en la pared y pies a un paso de ella. Baja hasta medio camino (no hace falta llegar a 90°) y aguanta. Si la rodilla molesta más de 3 sobre 10, sube un poco.",
+     "img/pared.webp"
+    ],
+    [
+     "Puente de glúteo a una pierna",
+     "3 series × 10 por pierna. Descanso 30 s",
+     "Tumbado boca arriba, una rodilla doblada y la otra pierna estirada en el aire. Sube la cadera apretando el glúteo, aguanta 2 s arriba y baja despacio.",
+     "img/puente.webp"
+    ],
+    [
+     "Gemelos en el escalón",
+     "3 series × 12. Descanso 30 s",
+     "Con la punta de los pies en el borde del escalón, sube de puntillas en 1 s y baja el talón por debajo del escalón en 3 s. Apóyate con una mano en la pared o en una barandilla.",
+     "img/gemelos-escalon.webp"
+    ]
+   ]
+  },
+  "movilidad": {
+   "t": "Movilidad",
+   "dur": "10 min",
+   "mat": "Esterilla, una pared y un taburete o silla baja",
+   "items": [
+    [
+     "Tobillo contra la pared",
+     "2 × 10 por pierna",
+     "Pie a un palmo de la pared: lleva la rodilla a tocarla sin levantar el talón.",
+     "img/tobillo.webp"
+    ],
+    [
+     "Flexor de cadera",
+     "2 × 30 s por lado",
+     "Una rodilla en el suelo y la otra pierna delante. Empuja la cadera hacia delante con el glúteo apretado.",
+     "img/cadera.webp"
+    ],
+    [
+     "Isquiotibiales",
+     "2 × 30 s por pierna",
+     "Talón sobre un taburete o una silla baja, pierna estirada y la punta del pie hacia arriba. Inclínate desde la cadera con la espalda recta.",
+     "img/isquios.webp"
+    ],
+    [
+     "Gemelo en la pared",
+     "2 × 30 s por pierna",
+     "Manos en la pared, pierna de atrás estirada y el talón en el suelo.",
+     "img/gemelo-pared.webp"
+    ],
+    [
+     "Gato-camello",
+     "10 repeticiones",
+     "A cuatro patas, arquea y redondea la espalda despacio.",
+     "img/gato-camello.webp"
+    ]
+   ]
+  },
+  "fuerza": {
+   "t": "Fuerza",
+   "dur": "45-50 min",
+   "mat": "Mancuernas, kettlebell, barra de dominadas, esterilla, una silla y un cajón o banco firme",
+   "note": "Peso: el que te deje 2-3 repeticiones de reserva (esfuerzo 6-7 sobre 10). Si la rodilla molesta más de 3 en un ejercicio, baja el peso o sáltatelo.",
+   "items": [
+    [
+     "Calentamiento",
+     "8 min",
+     "3 min de movilidad de cadera y tobillos, 2 × 10 sentadillas sin peso y 2 × 10 puentes de glúteo."
+    ],
+    [
+     "Peso muerto rumano",
+     "3 × 10. Descanso 90 s",
+     "Mancuernas o kettlebell delante de los muslos y rodillas un poco flexionadas. Lleva la cadera hacia atrás con la espalda recta hasta notar estirar la parte de atrás del muslo, y sube apretando el glúteo.",
+     "img/peso-muerto.webp"
+    ],
+    [
+     "Sentadilla goblet a la silla",
+     "3 × 8-10. Descanso 90 s",
+     "Kettlebell agarrada contra el pecho. Baja despacio hasta rozar la silla sin sentarte y sube. Rodillas en la línea de los pies.",
+     "img/goblet.webp"
+    ],
+    [
+     "Subida al cajón (step-up)",
+     "3 × 8 por pierna. Descanso 60 s",
+     "Una mancuerna en cada mano. Pon un pie entero encima de un cajón, escalón alto o silla estable. Sube empujando solo con la pierna de arriba y baja despacio, en 2-3 s. Altura: por debajo de tu rodilla.",
+     "img/step-up.webp"
+    ],
+    [
+     "Dominadas",
+     "3 × las que puedas menos 1. Descanso 90 s",
+     "Si no llegas a 3, haz negativas: sube con un salto y baja en 4 s, 3 × 5.",
+     "img/dominadas.webp"
+    ],
+    [
+     "Remo con mancuerna",
+     "3 × 10 por brazo. Descanso 60 s",
+     "Mano y rodilla apoyadas en un banco o una silla, espalda recta y paralela al suelo. Lleva la mancuerna hacia la cadera con el codo pegado al cuerpo y baja despacio.",
+     "img/remo.webp"
+    ],
+    [
+     "Plancha frontal",
+     "3 × 30-40 s. Descanso 30 s",
+     "Apoyado en antebrazos y puntas de los pies, con el cuerpo recto y el abdomen apretado.",
+     "img/plancha.webp"
+    ],
+    [
+     "Plancha lateral",
+     "2 × 20-30 s por lado",
+     "Tumbado de lado, apoyado en el antebrazo con el codo bajo el hombro. Sube la cadera hasta que cabeza, cadera y pies formen una línea recta.",
+     "img/plancha-lateral.webp"
+    ],
+    [
+     "Dead bug",
+     "2 × 8 por lado",
+     "Boca arriba, brazos y rodillas hacia arriba. Estira a la vez el brazo y la pierna contrarios sin despegar la zona lumbar del suelo.",
+     "img/dead-bug.webp"
+    ]
+   ]
+  }
+ },
+ "weeks": [
+  {
+   "n": 0,
+   "txt": "2 a 6 de diciembre. Arrancamos suave para ver cómo responde la rodilla.",
+   "days": [
+    {
+     "date": "2026-12-02",
+     "t": "rodaje",
+     "sum": "45 min de rodaje suave y ejercicios de rodilla.",
+     "dur": "45 min",
+     "mat": "Zapatillas y reloj. Terreno llano: pista o camino de tierra.",
+     "items": [
+      [
+       "Calentamiento",
+       "10 min",
+       "5 min caminando rápido y 5 min trotando muy suave."
+      ],
+      [
+       "Rodaje",
+       "30 min a 3-4 sobre 10",
+       "A un ritmo en el que puedas hablar seguido, con pasos cortos. Si una cuesta te hace jadear, súbela caminando."
+      ],
+      [
+       "Vuelta a la calma",
+       "5 min caminando",
+       ""
+      ]
+     ],
+     "extra": [
+      "rodilla"
+     ]
+    },
+    {
+     "date": "2026-12-03",
+     "t": "fuerza",
+     "sum": "Sesión de fuerza.",
+     "blocks": [
+      "fuerza"
+     ]
+    },
+    {
+     "date": "2026-12-04",
+     "t": "montana",
+     "sum": "1 h 15 por Montserrat con unos 300 m de desnivel, subiendo con bastones y bajando caminando.",
+     "dur": "1 h 15",
+     "mat": "Zapatillas de trail, bastones, chaleco con 500 ml de agua, cortavientos, frontal (oscurece hacia las 17:30) y móvil.",
+     "items": [
+      [
+       "Calentamiento",
+       "10 min",
+       "Trote suave o caminar rápido por llano."
+      ],
+      [
+       "Subida",
+       "unos 300 m, 25-35 min a 5-6 sobre 10",
+       "Caminando fuerte con bastones: clávalos a la altura de los pies y empuja con los brazos. Pasos cortos y el tronco un poco inclinado hacia delante."
+      ],
+      [
+       "Bajada",
+       "caminando",
+       "Bastones por delante, pasos cortos y rodillas algo flexionadas. Nunca frenes con la pierna recta."
+      ],
+      [
+       "Resto",
+       "trote suave por llano",
+       "Hasta completar 1 h 15."
+      ],
+      [
+       "Al terminar",
+       "5 min",
+       "Estira gemelos y cuádriceps, 30 s cada uno."
+      ]
+     ]
+    },
+    {
+     "date": "2026-12-05",
+     "t": "bici",
+     "sum": "1 h 30 de bici suave (o descanso) y ejercicios de rodilla.",
+     "dur": "1 h 30",
+     "mat": "Bici, casco y agua.",
+     "items": [
+      [
+       "Rodar suave",
+       "1 h 30 a 3 sobre 10",
+       "Con desarrollo ligero, que las piernas giren rápido (80-90 pedaladas por minuto). Llano o subidas suaves, sentado."
+      ],
+      [
+       "Si estás cansado",
+       "descanso",
+       "Cambia la bici por descanso y haz solo los ejercicios de rodilla."
+      ]
+     ],
+     "extra": [
+      "rodilla"
+     ]
+    },
+    {
+     "date": "2026-12-06",
+     "t": "larga",
+     "sum": "1 h 45, unos 12 km y 400 m de desnivel. Bajadas caminando.",
+     "dur": "1 h 45",
+     "mat": "Zapatillas de trail, bastones, chaleco con 750 ml de agua con sales, 4 dátiles o un plátano, cortavientos y móvil.",
+     "items": [
+      [
+       "Calentamiento",
+       "10 min caminando rápido",
+       ""
+      ],
+      [
+       "Salida",
+       "unos 12 km y 400 m",
+       "Llano y subidas suaves trotando a 3-4 sobre 10. Subidas fuertes caminando con bastones. Bajadas caminando."
+      ],
+      [
+       "Comer y beber",
+       "a los 45 y a los 75 min",
+       "2 dátiles o medio plátano cada vez. Bebe a sorbos cada 15-20 min."
+      ],
+      [
+       "Rodilla",
+       "apúntala",
+       "Del 0 al 10: durante la salida, al acabar y mañana al levantarte."
+      ],
+      [
+       "Al terminar",
+       "5 min",
+       "Estira gemelos, cuádriceps e isquiotibiales, 30 s cada uno."
+      ],
+      [
+       "Resumen",
+       "hoy",
+       "Manda el resumen de la semana por WhatsApp."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "txt": "7 a 13 de diciembre. Empieza la fase de base. Hasta marzo, dos días de descanso: martes y sábado.",
+   "days": [
+    {
+     "date": "2026-12-07",
+     "t": "rodaje",
+     "sum": "40 min de rodaje muy suave (o 45 min de bici si notas las piernas cargadas), ejercicios de rodilla y movilidad.",
+     "dur": "40 min",
+     "mat": "Zapatillas y reloj. Terreno llano: pista o camino de tierra.",
+     "items": [
+      [
+       "Calentamiento",
+       "10 min",
+       "5 min caminando rápido y 5 min trotando muy suave."
+      ],
+      [
+       "Rodaje",
+       "25 min a 3 sobre 10",
+       "Más suave que de costumbre: hoy es para soltar las piernas de la salida del domingo. Si siguen cargadas, cambia el rodaje por 45 min de bici suave."
+      ],
+      [
+       "Vuelta a la calma",
+       "5 min caminando",
+       ""
+      ]
+     ],
+     "extra": [
+      "rodilla",
+      "movilidad"
+     ]
+    },
+    {
+     "date": "2026-12-08",
+     "t": "descanso",
+     "sum": "Descanso.",
+     "dur": "",
+     "mat": "",
+     "items": [
+      [
+       "Descanso",
+       "todo el día",
+       "Nada de entreno. Si te apetece, un paseo de 20-30 min."
+      ]
+     ]
+    },
+    {
+     "date": "2026-12-09",
+     "t": "cuestas",
+     "sum": "6 subidas de 2 min a 6-7 sobre 10 con bastones y ejercicios de rodilla.",
+     "dur": "unos 60 min",
+     "mat": "Zapatillas de trail, bastones y agua. Busca una cuesta de unos 2 min con pendiente constante (8-12 %).",
+     "items": [
+      [
+       "Calentamiento",
+       "15 min de trote suave",
+       ""
+      ],
+      [
+       "Subidas",
+       "6 × 2 min a 6-7 sobre 10",
+       "Caminando rápido con bastones o trotando: lo que te deje mantener el mismo ritmo en las 6. Solo puedes decir frases cortas."
+      ],
+      [
+       "Recuperación",
+       "bajando caminando, unos 3 min",
+       "Pasos cortos. Empieza la siguiente al llegar abajo."
+      ],
+      [
+       "Vuelta a la calma",
+       "10 min de trote muy suave o caminando",
+       ""
+      ]
+     ],
+     "extra": [
+      "rodilla"
+     ]
+    },
+    {
+     "date": "2026-12-10",
+     "t": "fuerza",
+     "sum": "Fuerza y ejercicios de rodilla.",
+     "blocks": [
+      "fuerza",
+      "rodilla"
+     ]
+    },
+    {
+     "date": "2026-12-11",
+     "t": "montana",
+     "sum": "1 h 30 con unos 400 m de desnivel, bajando caminando.",
+     "dur": "1 h 30",
+     "mat": "Zapatillas de trail, bastones, chaleco con 500 ml de agua con sales, cortavientos, frontal y móvil.",
+     "items": [
+      [
+       "Calentamiento",
+       "10 min",
+       "Trote suave o caminar rápido por llano."
+      ],
+      [
+       "Subida",
+       "unos 400 m, 35-45 min a 5-6 sobre 10",
+       "Caminando fuerte con bastones, pasos cortos. Si es una subida suave, puedes trotar a 4 sobre 10."
+      ],
+      [
+       "Bajada",
+       "caminando",
+       "Bastones por delante, pasos cortos y rodillas algo flexionadas."
+      ],
+      [
+       "Resto",
+       "trote suave por llano",
+       "Hasta completar 1 h 30."
+      ],
+      [
+       "Al terminar",
+       "5 min",
+       "Estira gemelos y cuádriceps, 30 s cada uno."
+      ]
+     ]
+    },
+    {
+     "date": "2026-12-12",
+     "t": "descanso",
+     "sum": "Descanso. Mañana toca la salida larga.",
+     "dur": "",
+     "mat": "",
+     "items": [
+      [
+       "Descanso",
+       "todo el día",
+       "Nada de entreno. Un paseo tranquilo si te apetece. Prepara el material y la comida para mañana."
+      ]
+     ]
+    },
+    {
+     "date": "2026-12-13",
+     "t": "larga",
+     "sum": "2 h, unos 13 km y 500 m de desnivel. Bajadas fáciles trotando, las técnicas caminando.",
+     "dur": "2 h",
+     "mat": "Zapatillas de trail, bastones, chaleco con 750 ml-1 L de agua con sales, 6 dátiles o un plátano y una barrita, cortavientos y móvil.",
+     "items": [
+      [
+       "Calentamiento",
+       "10 min caminando rápido",
+       ""
+      ],
+      [
+       "Salida",
+       "unos 13 km y 500 m",
+       "Llano y subidas suaves trotando a 3-4 sobre 10. Subidas fuertes caminando con bastones. Bajadas: trota solo las fáciles y lisas, con pasos cortos; las técnicas o con piedra, caminando."
+      ],
+      [
+       "Comer y beber",
+       "a los 45, 75 y 105 min",
+       "2 dátiles, medio plátano o media barrita cada vez. Bebe a sorbos cada 15-20 min."
+      ],
+      [
+       "Rodilla",
+       "apúntala",
+       "Del 0 al 10: durante la salida, al acabar y mañana al levantarte."
+      ],
+      [
+       "Al terminar",
+       "5 min",
+       "Estira gemelos, cuádriceps e isquiotibiales, 30 s cada uno."
+      ],
+      [
+       "Resumen",
+       "hoy",
+       "Manda el resumen de la semana por WhatsApp."
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "food": {
+  "descanso": [
+   "Día suave: menos pan, pasta y arroz; más verdura.",
+   "Proteína en desayuno y comida (huevos, yogur, carne, pescado o legumbre).",
+   "Bebe tu agua de siempre."
+  ],
+  "rodaje": [
+   "Si entrenas temprano: desayuna justo al acabar, con proteína.",
+   "Si entrenas por la tarde: merienda a las 17:00 y, al volver, algo ligero con proteína.",
+   "Hidratos normales, sin pasarte."
+  ],
+  "fuerza": [
+   "Proteína en todas las comidas: hoy importa para el músculo.",
+   "Después de la fuerza, algo con proteína: yogur, leche o tortilla.",
+   "Hidratos normales."
+  ],
+  "bici": [
+   "Hidratos normales.",
+   "Si pasas de 90 min, agua con sales.",
+   "Proteína en desayuno y comida."
+  ],
+  "cuestas": [
+   "Un plátano antes de salir.",
+   "Al acabar, comida con arroz, patata o pasta y proteína.",
+   "Si entrenas por la tarde, merienda a las 17:00 sí o sí."
+  ],
+  "montana": [
+   "Come bien al mediodía antes de salir.",
+   "Lleva agua con sales y algo de fruta o dátiles.",
+   "Al volver, algo con proteína e hidratos."
+  ],
+  "larga": [
+   "Desayuno con hidratos: pan, tostadas, avena o fruta.",
+   "En ruta, desde la primera hora: 40-60 g de hidratos por hora (dátiles, fruta, barrita) y sales.",
+   "Al volver, merienda algo antes de comer: no esperes a las 16:00."
+  ]
+ },
+ "tags": {
+  "rodaje": "Rodaje",
+  "fuerza": "Fuerza",
+  "montana": "Montaña",
+  "bici": "Bici",
+  "larga": "Salida larga",
+  "cuestas": "Cuestas",
+  "descanso": "Descanso"
+ }
+}
