@@ -157,6 +157,7 @@ nav.tabs a{position:relative}
 .bub.yo{align-self:flex-end;background:var(--accent);color:var(--accent-fg);border-bottom-right-radius:4px}
 .bub.el{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:4px}
 .bub.el b{display:block;font-size:.75rem;color:var(--accent);margin-bottom:2px}
+.chat-img{display:block;max-width:100%;max-height:420px;border-radius:10px;margin:6px 0 2px;background:var(--bg);min-height:60px}
 .ask{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;z-index:5}
 .ask .chips .chip{font-size:.85rem;padding:6px 12px;min-height:36px}
 nav.tabs a{font-size:.7rem}
@@ -287,8 +288,13 @@ nav.tabs a{font-size:.7rem}
     <div class="chat" id="chat"></div>
     <div class="ask">
       <div class="chips" id="askChips"></div>
-      <textarea id="askTxt" placeholder="Escribe aquí…" aria-label="Tu mensaje"></textarea>
-      <button type="button" class="btn" id="askSend">Enviar</button>
+      <div id="capPrev" hidden style="display:flex;gap:10px;align-items:center"><img id="capImg" alt="Captura elegida" style="max-height:110px;max-width:60%;border-radius:8px;border:1px solid var(--line)"><button type="button" class="btn ghost" id="capQuitar" style="min-height:40px;padding:6px 12px">Quitar</button></div>
+      <textarea id="askTxt" placeholder="Escribe aquí… o manda la captura de tu salida" aria-label="Tu mensaje"></textarea>
+      <div class="actions" style="gap:8px">
+        <label class="btn ghost" for="capFile" style="cursor:pointer">📷 Captura</label>
+        <input type="file" id="capFile" accept="image/*" hidden>
+        <button type="button" class="btn" id="askSend">Enviar</button>
+      </div>
       <p id="askMsg" style="font-size:.88rem;font-weight:600" aria-live="polite"></p>
     </div>
   </div>
@@ -588,25 +594,30 @@ const dur=s=>{s=s||0;const h=Math.floor(s/3600),m=Math.round(s%3600/60);return h
 const lunes=d=>{const x=new Date(d);x.setHours(12,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x.toISOString().slice(0,10)};
 function renderStrava(){
   const c=document.getElementById("stravaCard");c.innerHTML="";
-  c.append(mk("h3",{textContent:"Strava"}));
+  c.append(mk("h3",{textContent:"Mis salidas"}));
   if(stravaAviso)c.append(mk("p",{style:"font-weight:600;color:"+(stravaAviso.startsWith("✓")?"var(--ok)":"var(--bad)"),textContent:stravaAviso}));
-  if(!CLAVE){c.append(mk("p",{className:"muted",textContent:"Abre una vez el enlace que te mandó David para poder conectar Strava."}));return}
+  if(!CLAVE){c.append(mk("p",{className:"muted",textContent:"Abre una vez el enlace que te mandó David para ver aquí tus salidas."}));return}
   const S=STRAVA;
   if(!S){c.append(mk("p",{className:"muted",textContent:"Sin conexión ahora mismo. Vuelve a abrir la app con cobertura."}));return}
-  if(!S.app){c.append(mk("p",{className:"muted",textContent:"Pronto podrás conectar tu Strava aquí. David te dirá cuándo."}));return}
-  if(!S.conectado){
+  if(!S.conectado&&!(S.actividades||[]).length){
+    c.append(mk("p",{textContent:"Después de cada salida, haz una captura de la actividad en Strava o en Garmin (donde se vean km, desnivel, tiempo, ritmo y pulso) y mándamela desde «Pregúntame» con el botón 📷. Saco los datos y aquí te saldrán tus salidas y tus semanas."}));
+    c.append(mk("a",{className:"btn",href:"#pregunta",textContent:"📷 Mandar una captura"}));
+  }
+  if(S.app&&!S.conectado){
     c.append(mk("p",{textContent:"Conecta tu Strava y tu preparador verá tus salidas con todos los datos (km, desnivel, ritmo, pulso) sin que tengas que apuntarlos."}));
     const b=mk("button",{type:"button",className:"btn",textContent:"Conectar con Strava",style:"background:#FC4C02;border-color:#FC4C02;color:#fff"});
     b.onclick=async()=>{b.disabled=true;try{const r=await rpc("strava_inicio",{p_clave:CLAVE});if(!r.ok)throw new Error(r.error);
       location.href="https://www.strava.com/oauth/authorize?client_id="+encodeURIComponent(r.client_id)+"&response_type=code&approval_prompt=auto&scope=read,activity:read_all"+
         "&redirect_uri="+encodeURIComponent(SUPA+"/functions/v1/strava")+"&state="+r.state}catch(e){b.disabled=false;stravaAviso="No se ha podido abrir Strava ("+e.message+").";renderStrava()}};
-    c.append(b);return}
+    c.append(b)}
+  if(!(S.actividades||[]).length)return;
   // Strava da la hora local de la salida marcada como UTC: se le quita la zona para no sumar horas
   const A=(S.actividades||[]).map(a=>({...a,fecha:String(a.fecha).replace(/(Z|[+-]00:?00)$/,"")}));
   // semanas (lunes a domingo), las 6 últimas
   const sem={};A.forEach(a=>{const k=lunes(a.fecha);(sem[k]=sem[k]||{km:0,d:0,s:0,n:0});sem[k].km+=+a.km||0;sem[k].d+=+a.dplus||0;sem[k].s+=a.mov_s||0;sem[k].n++});
   const ks=Object.keys(sem).sort().slice(-6),max=Math.max(1,...ks.map(k=>sem[k].km));
-  c.append(mk("p",{className:"muted",style:"font-size:.85rem",textContent:"Conectado ✓"+(S.ultima_sync?" Última actualización: "+horaCorta(S.ultima_sync)+".":"")}));
+  if(S.conectado)c.append(mk("p",{className:"muted",style:"font-size:.85rem",textContent:"Strava conectado ✓"+(S.ultima_sync?" Última actualización: "+horaCorta(S.ultima_sync)+".":"")}));
+  else c.append(mk("p",{className:"muted",style:"font-size:.85rem",textContent:"Sacado de las capturas que me mandas. Sigue mandándolas después de cada salida (botón 📷 en «Pregúntame»)."}));
   if(!A.length)c.append(mk("p",{className:"muted",textContent:"Aún no hay actividades en los últimos 4 meses."}));
   else{
     c.append(mk("h3",{textContent:"Por semanas",style:"font-size:.95rem;margin-top:4px"}));
@@ -622,6 +633,7 @@ function renderStrava(){
         mk("b",{textContent:a.nombre||a.tipo}),
         mk("span",{className:"muted",style:"font-size:.85rem",textContent:horaCorta(a.fecha)+"  "+a.km+" km  +"+(a.dplus||0)+" m  "+dur(a.mov_s)+(ritmo?"  "+Math.floor(ritmo)+":"+pad(Math.round(ritmo%1*60))+" /km":"")+(a.fc?"  ♥ "+a.fc+(a.fcmax?" (máx "+a.fcmax+")":""):"")})]))});
   }
+  if(!S.conectado)return;
   const u=mk("button",{type:"button",className:"btn ghost",textContent:"Actualizar ahora"});
   u.onclick=async()=>{u.disabled=true;u.textContent="Actualizando…";try{await rpc("strava_actualizar",{p_clave:CLAVE});setTimeout(()=>syncRemote(),6000)}catch(e){}setTimeout(()=>{u.disabled=false;u.textContent="Actualizar ahora"},7000)};
   c.append(u);
@@ -633,27 +645,53 @@ function renderChat(){
   if(!MSGS.length)c.append(mk("p",{className:"muted",textContent:"Aún no me has escrito nada. Cuéntame cómo te ha ido hoy o pregúntame lo que quieras."}));
   MSGS.forEach(m=>{
     const yo=m.autor==="fernando";
-    const b=mk("div",{className:"bub "+(yo?"yo":"el")},[...(yo?[]:[mk("b",{textContent:"Tu preparador"})]),document.createTextNode(m.texto),mk("small",{textContent:horaCorta(m.enviado_en)})]);
+    const foto=m.captura_id?[fotoCaptura(m.captura_id)]:[];
+    const b=mk("div",{className:"bub "+(yo?"yo":"el")},[...(yo?[]:[mk("b",{textContent:"Tu preparador"})]),...foto,document.createTextNode(m.texto),mk("small",{textContent:horaCorta(m.enviado_en)})]);
     c.append(b);
   });
   const pend=MSGS.length&&MSGS[MSGS.length-1].autor==="fernando";
   if(pend)c.append(mk("p",{className:"muted",style:"align-self:flex-end;font-size:.82rem",textContent:"✓ Recibido. Te contesto "+cuandoRespondo()+"."}));
   pintarBadge();
 }
+const CAPS={};let CAP=null;
+// la foto se pide al servidor solo cuando se pinta (y se queda en memoria mientras la app esté abierta)
+function fotoCaptura(id){
+  const img=mk("img",{className:"chat-img",alt:"Captura de la salida",loading:"lazy"});
+  if(CAPS[id])img.src=CAPS[id];
+  else if(CLAVE)rpc("ver_captura",{p_clave:CLAVE,p_id:id}).then(u=>{if(typeof u==="string"&&u.startsWith("data:image/")){CAPS[id]=u;img.src=u}}).catch(()=>{img.alt="Captura (sin conexión)"});
+  return img;
+}
+// reduce la foto en el móvil antes de mandarla: lado largo de 1600 px, JPEG
+function reducir(file){
+  return new Promise((ok,ko)=>{
+    const u=URL.createObjectURL(file),im=new Image();
+    im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),cv=document.createElement("canvas");
+      cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);
+      let d=cv.toDataURL("image/jpeg",.82);if(d.length>2400000)d=cv.toDataURL("image/jpeg",.6);ok(d)};
+    im.onerror=()=>{URL.revokeObjectURL(u);ko(new Error("no es una imagen"))};im.src=u;
+  });
+}
 function setupChat(){
+  const prev=document.getElementById("capPrev"),cf=document.getElementById("capFile");
+  const quitar=()=>{CAP=null;prev.hidden=true;cf.value=""};
+  document.getElementById("capQuitar").onclick=quitar;
+  cf.onchange=async()=>{const f=cf.files[0];if(!f)return;
+    try{CAP=await reducir(f);document.getElementById("capImg").src=CAP;prev.hidden=false;prev.style.display="flex"}
+    catch(e){quitar();document.getElementById("askMsg").textContent="Esa imagen no se puede abrir. Prueba con otra captura."}};
   const ideas=["Hoy he salido y…","Me molesta…","Duda de un ejercicio:","Duda de comida:"],t=document.getElementById("askTxt"),m=document.getElementById("askMsg"),b=document.getElementById("askSend");
   t.value=store.get("ask-borrador","");t.oninput=()=>store.set("ask-borrador",t.value);
   ideas.forEach(i=>{const ch=mk("button",{type:"button",className:"chip",textContent:i});ch.onclick=()=>{t.value=i+" ";t.focus();store.set("ask-borrador",t.value)};document.getElementById("askChips").append(ch)});
   b.onclick=async()=>{
     const txt=t.value.trim();
     if(!CLAVE){document.getElementById("noKey2").hidden=false;return}
-    if(!txt){m.style.color="var(--bad)";m.textContent="Escribe algo antes de enviar.";return}
-    b.disabled=true;m.style.color="";m.textContent="Enviando…";
+    if(!txt&&!CAP){m.style.color="var(--bad)";m.textContent="Escribe algo o elige una captura antes de enviar.";return}
+    b.disabled=true;m.style.color="";m.textContent=CAP?"Enviando la captura…":"Enviando…";
     try{
-      const r=await rpc("enviar_mensaje",{p_clave:CLAVE,p_texto:txt});
+      const r=CAP?await rpc("enviar_captura",{p_clave:CLAVE,p_texto:txt,p_imagen:CAP}):await rpc("enviar_mensaje",{p_clave:CLAVE,p_texto:txt});
       if(!r.ok)throw new Error(r.error);
-      MSGS=MSGS.concat({id:r.id,enviado_en:r.enviado_en||new Date().toISOString(),autor:"fernando",texto:txt});store.set("msgs-cache",MSGS);
-      t.value="";store.set("ask-borrador","");m.textContent="";renderChat();window.scrollTo(0,document.body.scrollHeight);
+      if(r.captura_id)CAPS[r.captura_id]=CAP;
+      MSGS=MSGS.concat({id:r.id,enviado_en:r.enviado_en||new Date().toISOString(),autor:"fernando",texto:txt||"Te mando la captura de mi salida",captura_id:r.captura_id||null});store.set("msgs-cache",MSGS);
+      t.value="";store.set("ask-borrador","");m.textContent="";CAP=null;prev.hidden=true;cf.value="";renderChat();window.scrollTo(0,document.body.scrollHeight);
     }catch(e){
       m.style.color="var(--bad)";
       m.textContent=String(e.message).includes("clave")?"Tu app no está activada: abre el enlace que te mandó David.":"No se ha podido enviar (¿sin cobertura?). Tu mensaje sigue escrito: vuelve a intentarlo en un rato.";
