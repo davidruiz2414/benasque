@@ -128,6 +128,37 @@
      "img/dead-bug.webp"
     ]
    ]
+  },
+  "rodilla2": {
+   "t": "Ejercicios de rodilla",
+   "dur": "12-15 min",
+   "mat": "Un escalón o escalera, una pared y una esterilla",
+   "items": [
+    [
+     "Bajar del escalón (step-down)",
+     "3 series × 8 por pierna. Descanso 45 s",
+     "De pie sobre un escalón de 15-20 cm, baja el talón de la otra pierna hasta rozar el suelo en 3 segundos, sin dejarte caer, y vuelve a subir. La rodilla apunta al segundo dedo del pie, sin irse hacia dentro.",
+     "img/step-down.webp"
+    ],
+    [
+     "Sentadilla en la pared",
+     "3 series × 30-45 s. Descanso 45 s",
+     "Espalda apoyada en la pared y pies a un paso de ella. Baja hasta medio camino (no hace falta llegar a 90°) y aguanta. Si la rodilla molesta más de 3 sobre 10, sube un poco.",
+     "img/pared.webp"
+    ],
+    [
+     "Puente de glúteo a una pierna",
+     "3 series × 10 por pierna. Descanso 30 s",
+     "Tumbado boca arriba, una rodilla doblada y la otra pierna estirada en el aire. Sube la cadera apretando el glúteo, aguanta 2 s arriba y baja despacio.",
+     "img/puente.webp"
+    ],
+    [
+     "Gemelos en el escalón (suaves)",
+     "2 series × 10. Descanso 30 s",
+     "Solo mientras el Aquiles no moleste: sube de puntillas en 2 s y baja en 3 s, sin rebotes y sin bajar el talón por debajo del escalón. Si notas el Aquiles tirante o dolorido, sáltatelo y haz el gemelo en la pared de la movilidad.",
+     "img/gemelos-escalon.webp"
+    ]
+   ]
   }
  },
  "weeks": [
@@ -427,6 +458,237 @@
       [
        "Rodilla",
        "apúntala",
+       "Del 0 al 10: durante la salida, al acabar y mañana al levantarte."
+      ],
+      [
+       "Al terminar",
+       "5 min",
+       "Estira gemelos, cuádriceps e isquiotibiales, 30 s cada uno."
+      ],
+      [
+       "Resumen",
+       "hoy",
+       "Manda el resumen desde la pestaña «Resumen» de la app."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "txt": "14 a 20 de diciembre. Segunda semana de base: subimos un poco el volumen (la salida larga pasa a 2 h 15) y cuidamos el Aquiles izquierdo: sin cuestas rápidas, más bici y terreno llano. Descanso martes y sábado.",
+   "days": [
+    {
+     "date": "2026-12-14",
+     "t": "rodaje",
+     "sum": "40 min de rodaje suave por llano (o 45 min de bici si el Aquiles molesta), ejercicios de rodilla y movilidad.",
+     "dur": "40 min",
+     "mat": "Zapatillas y reloj. Terreno llano: pista o camino de tierra.",
+     "items": [
+      [
+       "Calentamiento",
+       "10 min",
+       "5 min caminando rápido y 5 min trotando muy suave. Antes de salir, 2 × 30 s de gemelo en la pared."
+      ],
+      [
+       "Rodaje",
+       "25 min a 3 sobre 10",
+       "Zancada corta y ligera. Si el Aquiles tira o molesta más de 3 sobre 10, para y haz 45 min de bici suave en su lugar."
+      ],
+      [
+       "Vuelta a la calma",
+       "5 min caminando",
+       ""
+      ]
+     ],
+     "extra": [
+      "rodilla2",
+      "movilidad"
+     ]
+    },
+    {
+     "date": "2026-12-15",
+     "t": "descanso",
+     "sum": "Descanso.",
+     "dur": "",
+     "mat": "",
+     "items": [
+      [
+       "Descanso",
+       "todo el día",
+       "Nada de entreno. Si te apetece, un paseo de 20-30 min."
+      ]
+     ]
+    },
+    {
+     "date": "2026-12-16",
+     "t": "bici",
+     "sum": "1 h de bici con 3 bloques un poco más fuertes, en vez de cuestas, para cuidar el Aquiles.",
+     "dur": "1 h",
+     "mat": "Bici (de montaña, de carretera o estática), casco y agua con sales.",
+     "items": [
+      [
+       "Calentamiento",
+       "10 min",
+       "Pedaleo suave a 3 sobre 10, cadencia ligera."
+      ],
+      [
+       "Bloques",
+       "3 × 6 min a 6 sobre 10",
+       "Marcha más dura o ligera subida, sentado y pedaleando redondo. Solo puedes decir frases cortas. Entre bloques, 3 min suaves."
+      ],
+      [
+       "Suave",
+       "resto hasta completar 1 h",
+       "Pedaleo fácil a 3 sobre 10."
+      ],
+      [
+       "Al terminar",
+       "5 min",
+       "Estira cuádriceps y gemelos, 30 s cada uno."
+      ]
+     ],
+     "extra": [
+      "rodilla2"
+     ]
+    },
+    {
+     "date": "2026-12-17",
+     "t": "fuerza",
+     "sum": "Fuerza con jalón y remo en tu máquina, y ejercicios de rodilla.",
+     "dur": "45-50 min",
+     "mat": "Mancuernas, kettlebell, máquina Domyos, esterilla, una silla y un cajón o banco firme",
+     "items": [
+      [
+       "Calentamiento",
+       "8 min",
+       "3 min de movilidad de cadera y tobillos, 2 × 10 sentadillas sin peso y 2 × 10 puentes de glúteo."
+      ],
+      [
+       "Peso muerto rumano",
+       "3 × 10. Descanso 90 s",
+       "Mancuernas o kettlebell delante de los muslos y rodillas un poco flexionadas. Lleva la cadera hacia atrás con la espalda recta hasta notar estirar la parte de atrás del muslo, y sube apretando el glúteo.",
+       "img/peso-muerto.webp"
+      ],
+      [
+       "Sentadilla goblet a la silla",
+       "3 × 8-10. Descanso 90 s",
+       "Kettlebell agarrada contra el pecho. Baja despacio hasta rozar la silla sin sentarte y sube. Rodillas en la línea de los pies.",
+       "img/goblet.webp"
+      ],
+      [
+       "Subida al cajón (step-up)",
+       "3 × 8 por pierna. Descanso 60 s",
+       "Una mancuerna en cada mano. Pon un pie entero encima de un cajón, escalón alto o silla estable. Sube empujando solo con la pierna de arriba y baja despacio, en 2-3 s. Altura: por debajo de tu rodilla.",
+       "img/step-up.webp"
+      ],
+      [
+       "Jalón al pecho en tu máquina Domyos",
+       "3 × 10-12. Descanso 90 s",
+       "Sentado en la máquina, agarre un poco más ancho que los hombros. Tira de la barra hacia la parte alta del pecho llevando los codos hacia abajo y atrás, y sube despacio. Peso con 2-3 repeticiones de reserva. Cuando lo domines, pasaremos a dominadas asistidas o negativas."
+      ],
+      [
+       "Remo con mancuerna o remo en tu máquina",
+       "3 × 10 por brazo (mancuerna) o 3 × 10-12 (máquina). Descanso 60 s",
+       "Mano y rodilla apoyadas en un banco o una silla, espalda recta y paralela al suelo. Lleva la mancuerna hacia la cadera con el codo pegado al cuerpo y baja despacio. Si usas la máquina: sentado, pecho hacia delante y tira de las asas hacia el abdomen juntando las escápulas.",
+       "img/remo.webp"
+      ],
+      [
+       "Plancha frontal",
+       "3 × 30-40 s. Descanso 30 s",
+       "Apoyado en antebrazos y puntas de los pies, con el cuerpo recto y el abdomen apretado.",
+       "img/plancha.webp"
+      ],
+      [
+       "Plancha lateral",
+       "2 × 20-30 s por lado",
+       "Tumbado de lado, apoyado en el antebrazo con el codo bajo el hombro. Sube la cadera hasta que cabeza, cadera y pies formen una línea recta.",
+       "img/plancha-lateral.webp"
+      ],
+      [
+       "Dead bug",
+       "2 × 8 por lado",
+       "Boca arriba, brazos y rodillas hacia arriba. Estira a la vez el brazo y la pierna contrarios sin despegar la zona lumbar del suelo.",
+       "img/dead-bug.webp"
+      ]
+     ],
+     "extra": [
+      "rodilla2"
+     ]
+    },
+    {
+     "date": "2026-12-18",
+     "t": "montana",
+     "sum": "1 h 40 con unos 400 m de desnivel, por pista o camino sin piedra, bajando caminando.",
+     "dur": "1 h 40",
+     "mat": "Zapatillas de trail, bastones, chaleco con 500 ml de agua con sales, cortavientos, frontal y móvil.",
+     "items": [
+      [
+       "Calentamiento",
+       "10 min",
+       "Caminar rápido por llano."
+      ],
+      [
+       "Subida",
+       "unos 400 m, 40-50 min a 5 sobre 10",
+       "Caminando con bastones y pasos cortos, sin forzar el talón. Si el Aquiles molesta más de 3 sobre 10, da la vuelta y haz el resto por llano."
+      ],
+      [
+       "Bajada",
+       "caminando",
+       "Bastones por delante, pasos cortos y rodillas algo flexionadas."
+      ],
+      [
+       "Resto",
+       "trote suave por llano",
+       "Hasta completar 1 h 40."
+      ],
+      [
+       "Al terminar",
+       "5 min",
+       "Estira gemelos y cuádriceps, 30 s cada uno."
+      ]
+     ]
+    },
+    {
+     "date": "2026-12-19",
+     "t": "descanso",
+     "sum": "Descanso. Mañana toca la salida larga.",
+     "dur": "",
+     "mat": "",
+     "items": [
+      [
+       "Descanso",
+       "todo el día",
+       "Nada de entreno. Prepara el material y la comida de mañana."
+      ]
+     ]
+    },
+    {
+     "date": "2026-12-20",
+     "t": "larga",
+     "sum": "2 h 15, unos 15 km y 550 m de desnivel, por pista forestal. Bajadas fáciles trotando, las técnicas caminando.",
+     "dur": "2 h 15",
+     "mat": "Zapatillas de trail, bastones, chaleco con 750 ml-1 L de agua con sales, 6 dátiles o un plátano y una barrita, cortavientos y móvil.",
+     "items": [
+      [
+       "Calentamiento",
+       "10 min caminando rápido",
+       ""
+      ],
+      [
+       "Salida",
+       "unos 15 km y 550 m",
+       "Llano y subidas suaves trotando a 3-4 sobre 10. Subidas fuertes caminando con bastones. Bajadas: trota solo las fáciles y lisas; las técnicas, caminando. Elige pista forestal como la semana pasada."
+      ],
+      [
+       "Comer y beber",
+       "a los 45, 80 y 115 min",
+       "2 dátiles, medio plátano o media barrita cada vez. Bebe a sorbos cada 15-20 min."
+      ],
+      [
+       "Rodilla y Aquiles",
+       "apúntalos",
        "Del 0 al 10: durante la salida, al acabar y mañana al levantarte."
       ],
       [
