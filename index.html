@@ -179,6 +179,14 @@ nav.tabs a{font-size:.7rem}
       </svg>
     </header>
     <section id="today" aria-live="polite"><div class="card"><p class="muted">Cargando lo que te toca hoy…</p></div></section>
+    <section id="pushCard" hidden>
+      <div class="card ok-card" style="border-color:#E8590C">
+        <h3 style="color:#E8590C">Activa los avisos</h3>
+        <p>Así te salta una notificación en el móvil cuando te conteste o te deje la semana nueva.</p>
+        <button type="button" class="btn" id="pushBtn">Activar avisos</button>
+        <p id="pushMsg" style="font-size:.88rem;font-weight:600" aria-live="polite"></p>
+      </div>
+    </section>
     <section id="hoyAvisos"></section>
     <section id="lastFb"></section>
     <div class="card">
@@ -630,6 +638,30 @@ let instEv=null;const ib=document.getElementById("installBtn");
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEv=e;ib.hidden=false;document.getElementById("install").open=true});
 ib.onclick=async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice;instEv=null;ib.hidden=true};
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+// ---------- avisos en el móvil ----------
+const VAPID="BMAR3BdDn9sIUGiWO8vBDTmkqHF5Z-t4_sI1VlEJcQYeCnNPLf_j7c8oTKHwzj2Xe9m8zyUIs4l7XWvVlyi7rpM";
+const b64=s=>{const p="=".repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+const pushOk="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+async function suscribir(){
+  const reg=await navigator.serviceWorker.ready;
+  const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(VAPID)});
+  const r=await rpc("guardar_aviso",{p_clave:CLAVE,p_sub:sub.toJSON()});
+  if(!r.ok)throw new Error(r.error);
+  store.set("avisos-ok",true);
+}
+function pintarPush(){document.getElementById("pushCard").hidden=!(pushOk&&CLAVE&&!(Notification.permission==="granted"&&store.get("avisos-ok",false)))}
+document.getElementById("pushBtn").onclick=async()=>{
+  const m=document.getElementById("pushMsg");m.style.color="";m.textContent="Activando…";
+  try{
+    const p=await Notification.requestPermission();
+    if(p!=="granted"){m.style.color="var(--bad)";m.textContent="Has dicho que no a los avisos. Para activarlos: Ajustes del móvil → Aplicaciones → Benasque (o Chrome) → Notificaciones → Permitir, y vuelve a pulsar el botón.";return}
+    await suscribir();m.textContent="";pintarPush();
+    document.getElementById("hoyAvisos").prepend(mk("div",{className:"card ok-card"},[mk("h3",{textContent:"✓ Avisos activados"}),mk("p",{textContent:"Te avisaré en el móvil cada vez que te conteste."})]));
+  }catch(e){m.style.color="var(--bad)";m.textContent="No se han podido activar ("+e.message+"). Prueba otra vez con cobertura."}
+};
+pintarPush();
+// si ya dio permiso, se renueva la suscripción en silencio (el móvil la cambia a veces)
+if(pushOk&&CLAVE&&Notification.permission==="granted")suscribir().then(pintarPush).catch(()=>{});
 }
 </script>
 </body></html>
