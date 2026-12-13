@@ -273,6 +273,7 @@ nav.tabs a{font-size:.7rem}
       <div class="road-lab"><span>2 dic</span><span id="roadTxt"></span><span>12 jun</span></div>
     </section>
     <div class="tiles" id="tiles"></div>
+    <section class="card" id="stravaCard"><h3>Strava</h3><p class="muted">Cargando…</p></section>
     <section class="card"><h3>Kilómetros por semana</h3><div class="bars" id="barsKm"></div></section>
     <section class="card"><h3>Desnivel por semana</h3><div class="bars" id="barsD"></div></section>
     <section class="card"><h3>Rodilla después de entrenar</h3><p class="muted" style="font-size:.88rem">Lo más alto que me has dicho cada semana, de 0 a 10. Verde hasta 3; naranja de 4 a 5; rojo de 6 en adelante.</p><div class="knee" id="knee"></div></section>
@@ -365,6 +366,7 @@ const rpc=(fn,args)=>fetch(SUPA+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apike
 let LOG=store.get("log-cache",[]);   // lo último que llegó, para verlo sin cobertura
 let ENVIOS=store.get("envios-cache",[]);
 let MSGS=store.get("msgs-cache",[]),VISTO=store.get("msgs-visto",0);
+let STRAVA=store.get("strava-cache",null),stravaAviso="";
 // cuándo llega mi respuesta: la tarea automática corre a las 8:00 y a las 22:00
 function cuandoRespondo(){const h=new Date().getHours();return h<8?"esta mañana, hacia las 8:00":h<22?"esta noche, hacia las 22:00":"mañana por la mañana, hacia las 8:00"}
 const horaCorta=s=>{const f=new Date(s);return WD[f.getDay()].toLowerCase()+" "+f.getDate()+" "+MO[f.getMonth()]+", "+pad(f.getHours())+":"+pad(f.getMinutes())};
@@ -381,6 +383,9 @@ function route(){
   const h=location.hash.slice(1);
   const m=/^s(\d{4}-\d{2}-\d{2})$/.exec(h);
   if(m){show("plan");const el=document.getElementById("s"+m[1]);if(el){el.querySelector("details").open=true;el.scrollIntoView({block:"start"})}return}
+  if(h.startsWith("strava-")){
+    stravaAviso={"strava-ok":"✓ Strava conectado. Ya tengo tus actividades.","strava-no":"No has dado permiso en Strava. Puedes volver a intentarlo cuando quieras.","strava-error":"No se ha podido conectar con Strava. Vuelve a intentarlo en un rato."}[h]||"";
+    history.replaceState(null,"",location.pathname+"#progreso");show("progreso");if(P)renderStrava();return}
   show(VIEWS.includes(h)?h:"hoy");window.scrollTo(0,0);
 }
 
@@ -578,6 +583,49 @@ function showSent(){
   card.append(mk("h3",{textContent:"✓ Recibido"}),mk("p",{textContent:"Tu resumen de la semana "+w.n+" me llegó el "+horaCorta(e.enviado_en)+"."}),mk("p",{textContent:cuando}));
   if(!contestada)av.append(mk("div",{className:"card ok-card"},[mk("h3",{textContent:"✓ Tu resumen me ha llegado"}),mk("p",{textContent:"Lo recibí el "+horaCorta(e.enviado_en)+". "+cuando})]));
 }
+// ---------- strava ----------
+const dur=s=>{s=s||0;const h=Math.floor(s/3600),m=Math.round(s%3600/60);return h?h+" h "+pad(m):m+" min"};
+const lunes=d=>{const x=new Date(d);x.setHours(12,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x.toISOString().slice(0,10)};
+function renderStrava(){
+  const c=document.getElementById("stravaCard");c.innerHTML="";
+  c.append(mk("h3",{textContent:"Strava"}));
+  if(stravaAviso)c.append(mk("p",{style:"font-weight:600;color:"+(stravaAviso.startsWith("✓")?"var(--ok)":"var(--bad)"),textContent:stravaAviso}));
+  if(!CLAVE){c.append(mk("p",{className:"muted",textContent:"Abre una vez el enlace que te mandó David para poder conectar Strava."}));return}
+  const S=STRAVA;
+  if(!S){c.append(mk("p",{className:"muted",textContent:"Sin conexión ahora mismo. Vuelve a abrir la app con cobertura."}));return}
+  if(!S.app){c.append(mk("p",{className:"muted",textContent:"Pronto podrás conectar tu Strava aquí. David te dirá cuándo."}));return}
+  if(!S.conectado){
+    c.append(mk("p",{textContent:"Conecta tu Strava y tu preparador verá tus salidas con todos los datos (km, desnivel, ritmo, pulso) sin que tengas que apuntarlos."}));
+    const b=mk("button",{type:"button",className:"btn",textContent:"Conectar con Strava",style:"background:#FC4C02;border-color:#FC4C02;color:#fff"});
+    b.onclick=async()=>{b.disabled=true;try{const r=await rpc("strava_inicio",{p_clave:CLAVE});if(!r.ok)throw new Error(r.error);
+      location.href="https://www.strava.com/oauth/authorize?client_id="+encodeURIComponent(r.client_id)+"&response_type=code&approval_prompt=auto&scope=read,activity:read_all"+
+        "&redirect_uri="+encodeURIComponent(SUPA+"/functions/v1/strava")+"&state="+r.state}catch(e){b.disabled=false;stravaAviso="No se ha podido abrir Strava ("+e.message+").";renderStrava()}};
+    c.append(b);return}
+  // Strava da la hora local de la salida marcada como UTC: se le quita la zona para no sumar horas
+  const A=(S.actividades||[]).map(a=>({...a,fecha:String(a.fecha).replace(/(Z|[+-]00:?00)$/,"")}));
+  // semanas (lunes a domingo), las 6 últimas
+  const sem={};A.forEach(a=>{const k=lunes(a.fecha);(sem[k]=sem[k]||{km:0,d:0,s:0,n:0});sem[k].km+=+a.km||0;sem[k].d+=+a.dplus||0;sem[k].s+=a.mov_s||0;sem[k].n++});
+  const ks=Object.keys(sem).sort().slice(-6),max=Math.max(1,...ks.map(k=>sem[k].km));
+  c.append(mk("p",{className:"muted",style:"font-size:.85rem",textContent:"Conectado ✓"+(S.ultima_sync?" Última actualización: "+horaCorta(S.ultima_sync)+".":"")}));
+  if(!A.length)c.append(mk("p",{className:"muted",textContent:"Aún no hay actividades en los últimos 4 meses."}));
+  else{
+    c.append(mk("h3",{textContent:"Por semanas",style:"font-size:.95rem;margin-top:4px"}));
+    const bars=mk("div",{className:"bars"});
+    ks.forEach(k=>{const x=sem[k],[,dm]=day3(k);bars.append(mk("div",{className:"bar"},[mk("span",{textContent:dm}),
+      mk("div",{className:"track"},[mk("div",{className:"fill",style:"width:"+(x.km/max*100)+"%;background:#FC4C02"})]),
+      mk("span",{className:"v",textContent:x.km.toFixed(1)+" km"})]));
+      bars.append(mk("p",{className:"muted",style:"font-size:.78rem;margin:-4px 0 2px 54px",textContent:"+"+Math.round(x.d)+" m, "+dur(x.s)+", "+x.n+" salida"+(x.n>1?"s":"")}))});
+    c.append(bars);
+    c.append(mk("h3",{textContent:"Últimas salidas",style:"font-size:.95rem;margin-top:4px"}));
+    A.slice(0,8).forEach(a=>{const ritmo=a.km>0?(a.mov_s/60/a.km):0;
+      c.append(mk("div",{style:"border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:2px"},[
+        mk("b",{textContent:a.nombre||a.tipo}),
+        mk("span",{className:"muted",style:"font-size:.85rem",textContent:horaCorta(a.fecha)+"  "+a.km+" km  +"+(a.dplus||0)+" m  "+dur(a.mov_s)+(ritmo?"  "+Math.floor(ritmo)+":"+pad(Math.round(ritmo%1*60))+" /km":"")+(a.fc?"  ♥ "+a.fc+(a.fcmax?" (máx "+a.fcmax+")":""):"")})]))});
+  }
+  const u=mk("button",{type:"button",className:"btn ghost",textContent:"Actualizar ahora"});
+  u.onclick=async()=>{u.disabled=true;u.textContent="Actualizando…";try{await rpc("strava_actualizar",{p_clave:CLAVE});setTimeout(()=>syncRemote(),6000)}catch(e){}setTimeout(()=>{u.disabled=false;u.textContent="Actualizar ahora"},7000)};
+  c.append(u);
+}
 // ---------- pregúntame ----------
 function renderChat(){
   const c=document.getElementById("chat");c.innerHTML="";
@@ -615,7 +663,8 @@ function setupChat(){
 async function syncRemote(){
   if(!CLAVE)return;
   try{
-    const [log,env,msgs]=await Promise.all([rpc("mi_progreso",{p_clave:CLAVE}),rpc("mis_envios",{p_clave:CLAVE}),rpc("mis_mensajes",{p_clave:CLAVE})]);
+    const [log,env,msgs,stv]=await Promise.all([rpc("mi_progreso",{p_clave:CLAVE}),rpc("mis_envios",{p_clave:CLAVE}),rpc("mis_mensajes",{p_clave:CLAVE}),rpc("mi_strava",{p_clave:CLAVE}).catch(()=>null)]);
+    if(stv){STRAVA=stv;store.set("strava-cache",STRAVA)}
     if(Array.isArray(log)){LOG=log.map(x=>({...x,km:x.km==null?null:Number(x.km)}));store.set("log-cache",LOG)}
     if(Array.isArray(env)){ENVIOS=env;store.set("envios-cache",ENVIOS)}
     if(Array.isArray(msgs)){MSGS=msgs;store.set("msgs-cache",MSGS)}
@@ -624,7 +673,7 @@ async function syncRemote(){
 }
 function renderAll(){
   const open=[...document.querySelectorAll("#weeks details")].map(x=>x.open);
-  renderToday();renderWeeks();renderProgress();updateSend();showSent();renderChat();
+  renderToday();renderWeeks();renderProgress();updateSend();showSent();renderChat();renderStrava();
   document.querySelectorAll("#weeks details").forEach((x,i)=>{if(open[i])x.open=true});
 }
 addEventListener("hashchange",route);
