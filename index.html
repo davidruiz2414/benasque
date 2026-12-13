@@ -142,10 +142,24 @@ textarea{min-height:76px;resize:vertical}
 #install ol{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 /* barra de pestañas */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
-  display:grid;grid-template-columns:repeat(4,1fr);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+  display:grid;grid-template-columns:repeat(5,1fr);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:.75rem;font-weight:600;color:var(--muted);text-decoration:none;border-radius:10px;min-height:48px}
 nav.tabs a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs a[aria-current="page"]{color:var(--accent);background:var(--accent-soft)}
+/* recibido y chat */
+.ok-card{background:var(--accent-soft);border:2px solid var(--ok);gap:6px}
+.ok-card h3{color:var(--ok);font-size:1.15rem}
+nav.tabs a{position:relative}
+.badge{position:absolute;top:2px;right:calc(50% - 20px);min-width:18px;height:18px;border-radius:9px;background:#E8590C;color:#fff;font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.chat{display:flex;flex-direction:column;gap:10px}
+.bub{max-width:85%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.95rem}
+.bub small{display:block;font-size:.72rem;opacity:.75;margin-top:4px}
+.bub.yo{align-self:flex-end;background:var(--accent);color:var(--accent-fg);border-bottom-right-radius:4px}
+.bub.el{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:4px}
+.bub.el b{display:block;font-size:.75rem;color:var(--accent);margin-bottom:2px}
+.ask{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;z-index:5}
+.ask .chips .chip{font-size:.85rem;padding:6px 12px;min-height:36px}
+nav.tabs a{font-size:.7rem}
 @media (max-width:560px){.rpe,.grid2{grid-template-columns:1fr}.day-row{grid-template-columns:28px minmax(0,1fr)}.day-row .sum{grid-column:2}.day details,.day .cal{margin-left:38px}}
 @media (max-width:380px){.row3{grid-template-columns:1fr 1fr}}
 </style>
@@ -165,6 +179,7 @@ nav.tabs a[aria-current="page"]{color:var(--accent);background:var(--accent-soft
       </svg>
     </header>
     <section id="today" aria-live="polite"><div class="card"><p class="muted">Cargando lo que te toca hoy…</p></div></section>
+    <section id="hoyAvisos"></section>
     <section id="lastFb"></section>
     <div class="card">
       <details id="install">
@@ -256,10 +271,24 @@ nav.tabs a[aria-current="page"]{color:var(--accent);background:var(--accent-soft
     <section><h2>Mensajes de tu preparador</h2><div id="fbList" style="display:flex;flex-direction:column;gap:12px"></div></section>
   </div>
 
+  <!-- PREGÚNTAME -->
+  <div class="view" data-view="pregunta" hidden>
+    <header><div class="eyebrow">Pregúntame</div><h1>Cuéntame o pregúntame</h1><p class="muted">Cómo te ha ido una salida, una molestia, una duda de un ejercicio o de la comida. Te contesto cada día por la mañana (hacia las 8:00) y por la noche (hacia las 22:00).</p></header>
+    <div class="card alert" id="noKey2" hidden><h3>Falta activar tu app</h3><p>Abre una vez el enlace que te mandó David por WhatsApp. Después ya podrás escribirme desde aquí.</p></div>
+    <div class="chat" id="chat"></div>
+    <div class="ask">
+      <div class="chips" id="askChips"></div>
+      <textarea id="askTxt" placeholder="Escribe aquí…" aria-label="Tu mensaje"></textarea>
+      <button type="button" class="btn" id="askSend">Enviar</button>
+      <p id="askMsg" style="font-size:.88rem;font-weight:600" aria-live="polite"></p>
+    </div>
+  </div>
+
   <!-- RESUMEN -->
   <div class="view" data-view="resumen" hidden>
     <header><div class="eyebrow">Resumen de la semana</div><h1 id="resTitle">Cuéntame tu semana</h1><p class="muted">Rellénalo el domingo y pulsa «Enviar a mi preparador». Lo que pongas se guarda en tu móvil hasta que lo mandes. Con esto preparo tu semana siguiente, y mi respuesta te saldrá en «Hoy» y en «Progreso».</p></header>
     <div class="card alert" id="noKey" hidden><h3>Falta activar tu app</h3><p>Abre una vez el enlace que te mandó David por WhatsApp. Después ya podrás enviar desde aquí y ver tu progreso.</p></div>
+    <div class="card ok-card" id="sentCard" hidden></div>
     <form class="card" id="resForm" novalidate>
       <div class="done-list" id="doneList"></div>
       <div class="row3">
@@ -296,6 +325,7 @@ nav.tabs a[aria-current="page"]{color:var(--accent);background:var(--accent-soft
 <nav class="tabs" aria-label="Secciones">
   <a href="#hoy" data-tab="hoy"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Hoy</a>
   <a href="#plan" data-tab="plan"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plan</a>
+  <a href="#pregunta" data-tab="pregunta"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 16.5v.01"/></svg>Pregúntame<span class="badge" id="badge" hidden></span></a>
   <a href="#progreso" data-tab="progreso"><svg viewBox="0 0 24 24"><path d="M3 20l6-8 4 4 8-11"/><path d="M15 5h6v6"/></svg>Progreso</a>
   <a href="#resumen" data-tab="resumen"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>Resumen</a>
 </nav>
@@ -315,7 +345,7 @@ const mk=(t,p={},k=[])=>{const e=document.createElement(t);Object.assign(e,p);k.
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let done=store.get("plan-benasque",{});
 let P,ALL;
-const VIEWS=["hoy","plan","progreso","resumen"];
+const VIEWS=["hoy","plan","pregunta","progreso","resumen"];
 const SITE="https://davidruiz2414.github.io/benasque/";
 const SUPA="https://xkfpjvlloilcifpvvocg.supabase.co",ANON="sb_publishable_RvD6y4BnEtVVI9WcSoYVFA_uW6RnkF9";
 // La clave llega una sola vez en el enlace (#k=...), se guarda en el móvil y se quita de la dirección.
@@ -326,12 +356,19 @@ const rpc=(fn,args)=>fetch(SUPA+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apike
   .then(r=>{if(!r.ok)throw new Error("http "+r.status);return r.json()});
 let LOG=store.get("log-cache",[]);   // lo último que llegó, para verlo sin cobertura
 let ENVIOS=store.get("envios-cache",[]);
+let MSGS=store.get("msgs-cache",[]),VISTO=store.get("msgs-visto",0);
+// cuándo llega mi respuesta: la tarea automática corre a las 8:00 y a las 22:00
+function cuandoRespondo(){const h=new Date().getHours();return h<8?"esta mañana, hacia las 8:00":h<22?"esta noche, hacia las 22:00":"mañana por la mañana, hacia las 8:00"}
+const horaCorta=s=>{const f=new Date(s);return WD[f.getDay()].toLowerCase()+" "+f.getDate()+" "+MO[f.getMonth()]+", "+pad(f.getHours())+":"+pad(f.getMinutes())};
 
 // ---------- vistas ----------
 function show(v){
   document.querySelectorAll(".view").forEach(x=>x.hidden=x.dataset.view!==v);
   document.querySelectorAll("nav.tabs a").forEach(a=>a.setAttribute("aria-current",a.dataset.tab===v?"page":"false"));
+  if(v==="pregunta"){marcarVisto();setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),50)}
 }
+function marcarVisto(){const m=Math.max(0,...MSGS.filter(x=>x.autor==="preparador").map(x=>x.id));if(m>VISTO){VISTO=m;store.set("msgs-visto",m)}pintarBadge()}
+function pintarBadge(){const n=MSGS.filter(x=>x.autor==="preparador"&&x.id>VISTO).length,b=document.getElementById("badge");b.hidden=!n;b.textContent=n}
 function route(){
   const h=location.hash.slice(1);
   const m=/^s(\d{4}-\d{2}-\d{2})$/.exec(h);
@@ -379,7 +416,7 @@ function renderToday(){
     body.append(mk("p",{textContent:"Manda el resumen desde la pestaña «Resumen» y aquí aparecerá tu próxima semana."}));
   }
   if(next&&(!d||next.date!==today)){const [w,dm]=day3(next.date);body.append(mk("p",{className:"next",textContent:"Próximo: "+w+" "+dm+", "+P.tags[next.t].toLowerCase()+". "+next.sum}))}
-  if(new Date().getDay()===0)body.append(mk("a",{className:"btn",href:"#resumen",textContent:"Hoy toca: mandar el resumen de la semana"}));
+  if(new Date().getDay()===0&&!ENVIOS.find(x=>x.semana===currentWeek().n))body.append(mk("a",{className:"btn",href:"#resumen",textContent:"Hoy toca: mandar el resumen de la semana"}));
   box.append(mk("div",{className:"card today"},[head,body]));
   // último mensaje del preparador
   const fbBox=document.getElementById("lastFb");fbBox.innerHTML="";
@@ -487,8 +524,9 @@ function setupForm(){
     try{
       const r=await rpc("enviar_resumen",{p_clave:CLAVE,p_semana:w.n,p_datos:{...R,hechos},p_texto:buildText()});
       if(!r.ok)throw new Error(r.error);
-      msg.style.color="var(--ok)";msg.textContent="Enviado ✓ Ya lo tengo. Mi respuesta y tu semana nueva te saldrán en «Hoy».";
+      msg.textContent="";
       ENVIOS=ENVIOS.filter(x=>x.semana!==w.n).concat({semana:w.n,enviado_en:new Date().toISOString()});store.set("envios-cache",ENVIOS);showSent();
+      document.getElementById("sentCard").scrollIntoView({behavior:"smooth",block:"start"});
     }catch(e){
       msg.style.color="var(--bad)";
       msg.textContent=String(e.message).includes("clave")?"Tu app no está activada: abre el enlace que te mandó David.":"No se ha podido enviar (¿sin cobertura?). Tu resumen sigue guardado: vuelve a intentarlo luego o mándalo por WhatsApp.";
@@ -520,30 +558,71 @@ function updateSend(){
   document.getElementById("sendWa").href="https://wa.me/?text="+encodeURIComponent(buildText());
 }
 
+// aviso grande de «recibido» en Resumen y en Hoy, mientras no haya respuesta de esa semana
 function showSent(){
   if(!P)return;
-  const w=currentWeek(),e=ENVIOS.find(x=>x.semana===w.n),msg=document.getElementById("resMsg");
-  if(e&&!msg.textContent){const f=new Date(e.enviado_en);msg.style.color="var(--ok)";
-    msg.textContent="Ya me enviaste el resumen de esta semana ("+WD[f.getDay()].toLowerCase()+" "+f.getDate()+" "+MO[f.getMonth()]+"). Si cambias algo, vuelve a enviarlo."}
+  const w=currentWeek(),e=ENVIOS.find(x=>x.semana===w.n),card=document.getElementById("sentCard"),av=document.getElementById("hoyAvisos");
+  const contestada=LOG.some(x=>x.w===w.n&&x.feedback);
+  document.getElementById("sendDirect").textContent=e?"Volver a enviar (solo si has cambiado algo)":"Enviar a mi preparador";
+  av.innerHTML="";card.hidden=!e;card.innerHTML="";
+  if(!e)return;
+  const cuando=contestada?"Ya te he contestado: lo tienes en «Hoy» y en «Progreso».":"Te contesto "+cuandoRespondo()+", junto con tu semana nueva. No hace falta que lo vuelvas a enviar.";
+  card.append(mk("h3",{textContent:"✓ Recibido"}),mk("p",{textContent:"Tu resumen de la semana "+w.n+" me llegó el "+horaCorta(e.enviado_en)+"."}),mk("p",{textContent:cuando}));
+  if(!contestada)av.append(mk("div",{className:"card ok-card"},[mk("h3",{textContent:"✓ Tu resumen me ha llegado"}),mk("p",{textContent:"Lo recibí el "+horaCorta(e.enviado_en)+". "+cuando})]));
+}
+// ---------- pregúntame ----------
+function renderChat(){
+  const c=document.getElementById("chat");c.innerHTML="";
+  document.getElementById("noKey2").hidden=!!CLAVE;
+  if(!MSGS.length)c.append(mk("p",{className:"muted",textContent:"Aún no me has escrito nada. Cuéntame cómo te ha ido hoy o pregúntame lo que quieras."}));
+  MSGS.forEach(m=>{
+    const yo=m.autor==="fernando";
+    const b=mk("div",{className:"bub "+(yo?"yo":"el")},[...(yo?[]:[mk("b",{textContent:"Tu preparador"})]),document.createTextNode(m.texto),mk("small",{textContent:horaCorta(m.enviado_en)})]);
+    c.append(b);
+  });
+  const pend=MSGS.length&&MSGS[MSGS.length-1].autor==="fernando";
+  if(pend)c.append(mk("p",{className:"muted",style:"align-self:flex-end;font-size:.82rem",textContent:"✓ Recibido. Te contesto "+cuandoRespondo()+"."}));
+  pintarBadge();
+}
+function setupChat(){
+  const ideas=["Hoy he salido y…","Me molesta…","Duda de un ejercicio:","Duda de comida:"],t=document.getElementById("askTxt"),m=document.getElementById("askMsg"),b=document.getElementById("askSend");
+  t.value=store.get("ask-borrador","");t.oninput=()=>store.set("ask-borrador",t.value);
+  ideas.forEach(i=>{const ch=mk("button",{type:"button",className:"chip",textContent:i});ch.onclick=()=>{t.value=i+" ";t.focus();store.set("ask-borrador",t.value)};document.getElementById("askChips").append(ch)});
+  b.onclick=async()=>{
+    const txt=t.value.trim();
+    if(!CLAVE){document.getElementById("noKey2").hidden=false;return}
+    if(!txt){m.style.color="var(--bad)";m.textContent="Escribe algo antes de enviar.";return}
+    b.disabled=true;m.style.color="";m.textContent="Enviando…";
+    try{
+      const r=await rpc("enviar_mensaje",{p_clave:CLAVE,p_texto:txt});
+      if(!r.ok)throw new Error(r.error);
+      MSGS=MSGS.concat({id:r.id,enviado_en:r.enviado_en||new Date().toISOString(),autor:"fernando",texto:txt});store.set("msgs-cache",MSGS);
+      t.value="";store.set("ask-borrador","");m.textContent="";renderChat();window.scrollTo(0,document.body.scrollHeight);
+    }catch(e){
+      m.style.color="var(--bad)";
+      m.textContent=String(e.message).includes("clave")?"Tu app no está activada: abre el enlace que te mandó David.":"No se ha podido enviar (¿sin cobertura?). Tu mensaje sigue escrito: vuelve a intentarlo en un rato.";
+    }finally{b.disabled=false}
+  };
 }
 async function syncRemote(){
   if(!CLAVE)return;
   try{
-    const [log,env]=await Promise.all([rpc("mi_progreso",{p_clave:CLAVE}),rpc("mis_envios",{p_clave:CLAVE})]);
+    const [log,env,msgs]=await Promise.all([rpc("mi_progreso",{p_clave:CLAVE}),rpc("mis_envios",{p_clave:CLAVE}),rpc("mis_mensajes",{p_clave:CLAVE})]);
     if(Array.isArray(log)){LOG=log.map(x=>({...x,km:x.km==null?null:Number(x.km)}));store.set("log-cache",LOG)}
     if(Array.isArray(env)){ENVIOS=env;store.set("envios-cache",ENVIOS)}
-    renderAll();showSent();
+    if(Array.isArray(msgs)){MSGS=msgs;store.set("msgs-cache",MSGS)}
+    renderAll();if(location.hash==="#pregunta")marcarVisto();
   }catch(e){/* sin cobertura: se queda lo de la caché */}
 }
 function renderAll(){
   const open=[...document.querySelectorAll("#weeks details")].map(x=>x.open);
-  renderToday();renderWeeks();renderProgress();updateSend();
+  renderToday();renderWeeks();renderProgress();updateSend();showSent();renderChat();
   document.querySelectorAll("#weeks details").forEach((x,i)=>{if(open[i])x.open=true});
 }
 addEventListener("hashchange",route);
 route();
 fetch("plan.json").then(r=>r.json()).then(j=>{
-  P=j;ALL=P.weeks.flatMap(w=>w.days.map(d=>({...d,id:"d"+d.date})));setupForm();renderAll();route();syncRemote();
+  P=j;ALL=P.weeks.flatMap(w=>w.days.map(d=>({...d,id:"d"+d.date})));setupForm();setupChat();renderAll();route();syncRemote();
 }).catch(()=>{document.getElementById("today").innerHTML='<div class="card"><p>No se ha podido cargar el plan. Revisa la conexión y vuelve a abrir la app.</p></div>'});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(new Date().getDate()!==now.getDate())location.reload();else syncRemote()});
 // instalación como app
