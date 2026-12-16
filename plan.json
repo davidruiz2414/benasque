@@ -623,9 +623,23 @@
         },
         {
           "date": "2026-12-18",
+          "t": "descanso",
+          "sum": "Descanso (cambiado de sitio con el sábado). Mañana toca la montaña suave.",
+          "dur": "",
+          "mat": "",
+          "items": [
+            [
+              "Descanso",
+              "todo el día",
+              "Nada de entreno. Prepara el material de mañana."
+            ]
+          ]
+        },
+        {
+          "date": "2026-12-19",
           "t": "montana",
-          "sum": "1 h 40 con unos 400 m de desnivel, por pista o camino sin piedra, bajando caminando.",
-          "dur": "1 h 40",
+          "sum": "1 h 30 con unos 300 m de desnivel, por pista o camino sin piedra, bajando caminando. Es más corta porque mañana toca la larga.",
+          "dur": "1 h 30",
           "mat": "Zapatillas de trail, bastones, chaleco con 500 ml de agua con sales, cortavientos, frontal y móvil.",
           "items": [
             [
@@ -635,7 +649,7 @@
             ],
             [
               "Subida",
-              "unos 400 m, 40-50 min a 5 sobre 10",
+              "unos 300 m, 30-40 min a 5 sobre 10",
               "Caminando con bastones y pasos cortos, sin forzar el talón. Si el Aquiles molesta más de 3 sobre 10, da la vuelta y haz el resto por llano."
             ],
             [
@@ -646,26 +660,12 @@
             [
               "Resto",
               "trote suave por llano",
-              "Hasta completar 1 h 40."
+              "Hasta completar 1 h 30."
             ],
             [
               "Al terminar",
               "5 min",
               "Estira gemelos y cuádriceps, 30 s cada uno."
-            ]
-          ]
-        },
-        {
-          "date": "2026-12-19",
-          "t": "descanso",
-          "sum": "Descanso. Mañana toca la salida larga.",
-          "dur": "",
-          "mat": "",
-          "items": [
-            [
-              "Descanso",
-              "todo el día",
-              "Nada de entreno. Prepara el material y la comida de mañana."
             ]
           ]
         },
