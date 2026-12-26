@@ -712,7 +712,7 @@
     },
     {
       "n": 3,
-      "txt": "21 a 27 de diciembre. Tercera semana de base: sube un poco (unos 34 km y 900 m) y la larga pasa a 2 h 20. Sigues sin cuestas rápidas por el Aquiles. Descanso martes y sábado. La semana 4 será de descarga.",
+      "txt": "21 a 27 de diciembre. Tercera semana de base: sube un poco (unos 34 km y 900 m) y la larga queda en 1 h 45 (recortada porque la semana ya lleva bastantes kilómetros). Sigues sin cuestas rápidas por el Aquiles. Descanso martes y sábado. La semana 4 será de descarga.",
       "days": [
         {
           "date": "2026-12-21",
@@ -914,8 +914,8 @@
         {
           "date": "2026-12-27",
           "t": "larga",
-          "sum": "2 h 20, unos 16 km y 500 m de desnivel, por pista forestal. Bajadas fáciles trotando, las técnicas caminando.",
-          "dur": "2 h 20",
+          "sum": "1 h 45, unos 11-12 km y 350 m de desnivel, por pista forestal. Bajadas fáciles trotando, las técnicas caminando.",
+          "dur": "1 h 45",
           "mat": "Zapatillas de trail, bastones, chaleco con 750 ml-1 L de agua con sales, 6 dátiles o un plátano y una barrita, cortavientos y móvil.",
           "items": [
             [
@@ -925,12 +925,12 @@
             ],
             [
               "Salida",
-              "unos 16 km y 500 m",
+              "unos 11-12 km y 350 m",
               "Llano y subidas suaves trotando a 3-4 sobre 10. Subidas fuertes caminando con bastones. Bajadas: trota solo las fáciles y lisas; las técnicas, caminando. Pista forestal, como las semanas anteriores."
             ],
             [
               "Comer y beber",
-              "a los 45, 85 y 120 min",
+              "a los 45 y 80 min",
               "2 dátiles, medio plátano o media barrita cada vez. Bebe a sorbos cada 15-20 min."
             ],
             [
