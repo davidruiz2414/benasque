@@ -284,7 +284,7 @@ nav.tabs a{font-size:.7rem}
   <!-- PREGÚNTAME -->
   <div class="view" data-view="pregunta" hidden>
     <header><div class="eyebrow">Pregúntame</div><h1>Cuéntame o pregúntame</h1><p class="muted">Cómo te ha ido una salida, una molestia, una duda de un ejercicio o de la comida. Te contesto cada día por la mañana (hacia las 8:00) y por la noche (hacia las 22:00).</p></header>
-    <div class="card alert" id="noKey2" hidden><h3>Falta activar tu app</h3><p>Abre una vez el enlace que te mandó David por WhatsApp. Después ya podrás escribirme desde aquí.</p></div>
+    <div class="card alert" id="noKey2" hidden><h3>Falta activar tu app</h3><p>Abre una vez tu enlace personal. Después ya podrás escribirme desde aquí.</p></div>
     <div class="chat" id="chat"></div>
     <div class="ask">
       <div class="chips" id="askChips"></div>
@@ -302,7 +302,7 @@ nav.tabs a{font-size:.7rem}
   <!-- RESUMEN -->
   <div class="view" data-view="resumen" hidden>
     <header><div class="eyebrow">Resumen de la semana</div><h1 id="resTitle">Cuéntame tu semana</h1><p class="muted">Rellénalo el domingo y pulsa «Enviar a mi preparador». Lo que pongas se guarda en tu móvil hasta que lo mandes. Con esto preparo tu semana siguiente, y mi respuesta te saldrá en «Hoy» y en «Progreso».</p></header>
-    <div class="card alert" id="noKey" hidden><h3>Falta activar tu app</h3><p>Abre una vez el enlace que te mandó David por WhatsApp. Después ya podrás enviar desde aquí y ver tu progreso.</p></div>
+    <div class="card alert" id="noKey" hidden><h3>Falta activar tu app</h3><p>Abre una vez tu enlace personal. Después ya podrás enviar desde aquí y ver tu progreso.</p></div>
     <div class="card ok-card" id="sentCard" hidden></div>
     <form class="card" id="resForm" novalidate>
       <div class="done-list" id="doneList"></div>
@@ -500,7 +500,7 @@ function renderProgress(){
   log.forEach(x=>{const r=x.rodilla||{},vals=[r.durante,r.despues,r.manana].filter(v=>v!=null),v=vals.length?Math.max(...vals):null;
     K.append(mk("div",{},[mk("b",{className:kneeClass(v),textContent:v==null?"—":String(v)}),mk("span",{textContent:"S"+x.w+(x.lado&&v?" "+x.lado.slice(0,3)+".":"")})]))});
   const F=document.getElementById("fbList");F.innerHTML="";
-  if(!CLAVE)F.append(mk("p",{className:"muted",textContent:"Abre una vez el enlace que te mandó David por WhatsApp para ver aquí tu historial y mis mensajes."}));
+  if(!CLAVE)F.append(mk("p",{className:"muted",textContent:"Abre una vez tu enlace personal para ver aquí tu historial y mis mensajes."}));
   else if(!log.length)F.append(mk("p",{className:"muted",textContent:"Cuando mandes tu primer resumen, aquí tendrás mi respuesta."}));
   [...log].reverse().forEach(x=>{const [,a]=day3(x.desde),[,b]=day3(x.hasta);
     F.append(mk("div",{className:"card fb"},[mk("h3",{textContent:"Semana "+x.w+" ("+a+" - "+b+")"}),
@@ -548,7 +548,7 @@ function setupForm(){
       document.getElementById("sentCard").scrollIntoView({behavior:"smooth",block:"start"});
     }catch(e){
       msg.style.color="var(--bad)";
-      msg.textContent=String(e.message).includes("clave")?"Tu app no está activada: abre el enlace que te mandó David.":"No se ha podido enviar (¿sin cobertura?). Tu resumen sigue guardado: vuelve a intentarlo luego o mándalo por WhatsApp.";
+      msg.textContent=String(e.message).includes("clave")?"Tu app no está activada: abre tu enlace personal.":"No se ha podido enviar (¿sin cobertura?). Tu resumen sigue guardado: vuelve a intentarlo luego o mándalo por WhatsApp.";
     }finally{sb.disabled=false}
   };
   updateSend();showSent();
@@ -596,7 +596,7 @@ function renderStrava(){
   const c=document.getElementById("stravaCard");c.innerHTML="";
   c.append(mk("h3",{textContent:"Mis salidas"}));
   if(stravaAviso)c.append(mk("p",{style:"font-weight:600;color:"+(stravaAviso.startsWith("✓")?"var(--ok)":"var(--bad)"),textContent:stravaAviso}));
-  if(!CLAVE){c.append(mk("p",{className:"muted",textContent:"Abre una vez el enlace que te mandó David para ver aquí tus salidas."}));return}
+  if(!CLAVE){c.append(mk("p",{className:"muted",textContent:"Abre una vez tu enlace personal para ver aquí tus salidas."}));return}
   const S=STRAVA;
   if(!S){c.append(mk("p",{className:"muted",textContent:"Sin conexión ahora mismo. Vuelve a abrir la app con cobertura."}));return}
   if(!S.conectado&&!(S.actividades||[]).length){
@@ -694,7 +694,7 @@ function setupChat(){
       t.value="";store.set("ask-borrador","");m.textContent="";CAP=null;prev.hidden=true;cf.value="";renderChat();window.scrollTo(0,document.body.scrollHeight);
     }catch(e){
       m.style.color="var(--bad)";
-      m.textContent=String(e.message).includes("clave")?"Tu app no está activada: abre el enlace que te mandó David.":"No se ha podido enviar (¿sin cobertura?). Tu mensaje sigue escrito: vuelve a intentarlo en un rato.";
+      m.textContent=String(e.message).includes("clave")?"Tu app no está activada: abre tu enlace personal.":"No se ha podido enviar (¿sin cobertura?). Tu mensaje sigue escrito: vuelve a intentarlo en un rato.";
     }finally{b.disabled=false}
   };
 }
