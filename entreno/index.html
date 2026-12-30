@@ -1,0 +1,807 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tu plan de entreno</title>
+<meta name="theme-color" content="#1F6F5C">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* App de móvil: 4 pestañas abajo (Hoy, Plan, Progreso, Resumen). Columna de 720px. Datos en plan.json (semanas, bloques, comida y log con el feedback) */
+:root{
+  --bg:#F3F5F4; --surface:#FFFFFF; --fg:#16201D; --muted:#5B6B66; --line:#DCE3E0;
+  --accent:#1F6F5C; --accent-soft:#E2F0EB; --accent-fg:#FFFFFF; --warn:#B4541A; --warn-soft:#FBEDE3;
+  --ok:#2E8B57; --mid:#D98A1E; --bad:#C2412D;
+  --display:"Archivo",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#101614; --surface:#18201D; --fg:#E7EEEB; --muted:#9AABA5; --line:#2A3632;
+  --accent:#5CC4A6; --accent-soft:#1F332C; --accent-fg:#0C1411; --warn:#F0965A; --warn-soft:#33241A;
+  --ok:#5CC48A; --mid:#F0B35A; --bad:#F07A66; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#101614; --surface:#18201D; --fg:#E7EEEB; --muted:#9AABA5; --line:#2A3632;
+  --accent:#5CC4A6; --accent-soft:#1F332C; --accent-fg:#0C1411; --warn:#F0965A; --warn-soft:#33241A;
+  --ok:#5CC48A; --mid:#F0B35A; --bad:#F07A66; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-top:max(20px,env(safe-area-inset-top,0px));padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+h1{font-weight:800;font-size:clamp(1.6rem,5.5vw,2.2rem);line-height:1.08}
+h2{font-weight:700;font-size:1.3rem}
+h3{font-weight:700;font-size:1.05rem}
+p{margin:0}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.muted{color:var(--muted)}
+[hidden]{display:none!important}
+header{display:flex;flex-direction:column;gap:8px}
+.facts{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.9rem;color:var(--muted)}
+.facts b{color:var(--fg);font-variant-numeric:tabular-nums}
+.count{display:flex;align-items:baseline;gap:8px}
+.count strong{font-family:var(--display);font-size:2.1rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+header svg{width:100%;height:48px;display:block}
+section{display:flex;flex-direction:column;gap:14px;min-width:0}
+.view{display:flex;flex-direction:column;gap:24px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px clamp(16px,4vw,24px);display:flex;flex-direction:column;gap:12px;min-width:0}
+.alert{background:var(--warn-soft);border-color:transparent}
+.alert h3{color:var(--warn)}
+ul.clean{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem;min-width:560px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+td{font-variant-numeric:tabular-nums}
+tr.now td{background:var(--accent-soft)}
+tr.now td:first-child{font-weight:700}
+.rpe{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rpe div{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.rpe b{font-family:var(--display);font-size:1.3rem;color:var(--accent)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* Hoy */
+.today{padding:0;overflow:hidden;gap:0;border-color:var(--accent)}
+.today-head{background:var(--accent);color:var(--accent-fg);padding:18px clamp(16px,4vw,24px);display:flex;flex-direction:column;gap:6px}
+.today-head .eyebrow{color:var(--accent-fg);opacity:.85}
+.today-head h2{font-size:1.6rem}
+.today-body{padding:16px clamp(16px,4vw,24px) 20px;display:flex;flex-direction:column;gap:18px}
+.done-row{display:flex;gap:10px;align-items:center;font-weight:600;cursor:pointer;padding:12px 14px;border:1px solid var(--line);border-radius:10px}
+.done-row input{width:22px;height:22px;accent-color:var(--accent)}
+.next{font-size:.92rem;color:var(--muted)}
+.fb-mini{border-left:0;background:var(--accent-soft);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+/* sesión */
+.block{display:flex;flex-direction:column;gap:8px}
+.block-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.block-head span{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.mat{font-size:.9rem;background:var(--bg);border-radius:8px;padding:8px 12px}
+.mat b{font-weight:600}
+.note{font-size:.9rem;color:var(--warn)}
+ol.ex{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;counter-reset:ex}
+ol.ex li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;counter-increment:ex}
+ol.ex li::before{content:counter(ex);font-family:var(--display);font-weight:700;font-size:.85rem;width:24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center}
+ol.ex .n{font-weight:600}
+ol.ex .dose{display:block;margin:2px 0 0;font-size:.85rem;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
+ol.ex .cue{font-size:.92rem;color:var(--muted);margin-top:2px}
+.ex-img{display:block;width:100%;height:auto;max-width:560px;border-radius:10px;margin:8px 0 6px;border:1px solid var(--line);background:#F1F1F1}
+.food ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+/* semanas */
+.week-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.prog{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.day{border-top:1px solid var(--line);padding:12px 0}
+.day:first-child{border-top:0;padding-top:0}
+.day-row{display:grid;grid-template-columns:28px 64px minmax(0,1fr);gap:10px;align-items:start}
+.day-row input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--accent);cursor:pointer}
+.day .d{font-weight:600;font-size:.9rem;line-height:1.35}
+.day .d span{display:block;font-weight:400;color:var(--muted);font-size:.8rem}
+.day.is-today .d{color:var(--accent)}
+.day.done .sum{opacity:.55}
+.tag{display:inline-block;font-size:.72rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:1px 7px;margin-right:6px;background:var(--accent-soft);color:var(--accent);vertical-align:1px}
+.day details{margin:8px 0 0 102px}
+.day .cal{display:inline-block;margin:8px 0 0 102px;font-size:.88rem;font-weight:600;color:var(--accent);text-decoration:none;border:1px solid var(--accent);border-radius:999px;padding:5px 12px}
+details summary{cursor:pointer;font-weight:600;color:var(--accent);font-size:.92rem}
+details[open] summary{margin-bottom:12px}
+details .sess{display:flex;flex-direction:column;gap:16px}
+/* progreso */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:2px}
+.tile b{font-family:var(--display);font-size:1.7rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.tile span{font-size:.82rem;color:var(--muted)}
+.road{height:12px;border-radius:999px;background:var(--accent-soft);overflow:hidden}
+.road i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.road-lab{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:44px minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:.88rem;font-variant-numeric:tabular-nums}
+.bar .track{height:14px;border-radius:6px;background:var(--bg);overflow:hidden}
+.bar .fill{height:100%;background:var(--accent);border-radius:6px}
+.bar .v{text-align:right;color:var(--muted)}
+.knee{display:flex;flex-wrap:wrap;gap:8px}
+.knee div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.78rem;color:var(--muted)}
+.knee b{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:1.1rem;color:#fff}
+.k-ok{background:var(--ok)}.k-mid{background:var(--mid)}.k-bad{background:var(--bad)}.k-na{background:var(--line);color:var(--muted)!important}
+.fb{display:flex;flex-direction:column;gap:10px}
+.fb .said{font-size:.92rem;color:var(--muted);border-left:3px solid var(--line);padding-left:10px}
+.fb .coach{background:var(--accent-soft);border-radius:10px;padding:12px 14px}
+.fb .coach b{display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin-bottom:4px}
+/* resumen */
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>label,.field>.lab{font-weight:600;font-size:.95rem}
+.field .hint{font-size:.82rem;color:var(--muted);margin-top:-4px}
+input[type=number],input[type=text],textarea{font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;width:100%}
+textarea{min-height:76px;resize:vertical}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.scale{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px}
+.scale.s10{grid-template-columns:repeat(10,minmax(0,1fr))}
+.chip{font:inherit;font-size:.9rem;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:8px;padding:9px 0;min-height:40px;cursor:pointer;font-variant-numeric:tabular-nums;text-align:center;align-self:stretch}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips .chip{padding:8px 14px}
+.done-list{font-size:.9rem;color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font:inherit;font-weight:600;border-radius:10px;padding:12px 18px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-fg);text-decoration:none;display:inline-flex;align-items:center;min-height:48px}
+.btn.ghost{background:transparent;color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#install ol{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+/* barra de pestañas */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(5,1fr);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:.75rem;font-weight:600;color:var(--muted);text-decoration:none;border-radius:10px;min-height:48px}
+nav.tabs a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs a[aria-current="page"]{color:var(--accent);background:var(--accent-soft)}
+/* recibido y chat */
+.ok-card{background:var(--accent-soft);border:2px solid var(--ok);gap:6px}
+.ok-card h3{color:var(--ok);font-size:1.15rem}
+nav.tabs a{position:relative}
+.badge{position:absolute;top:2px;right:calc(50% - 20px);min-width:18px;height:18px;border-radius:9px;background:#E8590C;color:#fff;font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.chat{display:flex;flex-direction:column;gap:10px}
+.bub{max-width:85%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.95rem}
+.bub small{display:block;font-size:.72rem;opacity:.75;margin-top:4px}
+.bub.yo{align-self:flex-end;background:var(--accent);color:var(--accent-fg);border-bottom-right-radius:4px}
+.bub.el{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:4px}
+.bub.el b{display:block;font-size:.75rem;color:var(--accent);margin-bottom:2px}
+.chat-img{display:block;max-width:100%;max-height:420px;border-radius:10px;margin:6px 0 2px;background:var(--bg);min-height:60px}
+.ask{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;z-index:5}
+.ask .chips .chip{font-size:.85rem;padding:6px 12px;min-height:36px}
+nav.tabs a{font-size:.7rem}
+@media (max-width:560px){.rpe,.grid2{grid-template-columns:1fr}.day-row{grid-template-columns:28px minmax(0,1fr)}.day-row .sum{grid-column:2}.day details,.day .cal{margin-left:38px}}
+@media (max-width:380px){.row3{grid-template-columns:1fr 1fr}}
+.enalta nav.tabs,.enalta .wrap{display:none}
+#alta{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.field label.lab{font-weight:600;font-size:.95rem}
+#alta .chips .chip{min-width:56px}
+input[type=date]{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;width:100%}
+</style>
+</head><body>
+
+<div id="alta" hidden></div>
+<div class="wrap">
+
+  <!-- HOY -->
+  <div class="view" data-view="hoy">
+    <header>
+      <div class="eyebrow" id="hTit">Tu plan</div>
+      <div class="count" id="hCount"><strong id="days">—</strong><span class="muted" id="daysTxt">días para tu objetivo</span></div>
+      <div class="facts" id="hFacts"></div>
+      <svg viewBox="0 0 300 48" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 44 L30 37 L55 26 L75 30 L105 12 L125 18 L150 6 L175 21 L200 26 L225 10 L250 23 L275 35 L300 44 L300 48 L0 48Z" fill="var(--accent-soft)"/>
+        <path d="M0 44 L30 37 L55 26 L75 30 L105 12 L125 18 L150 6 L175 21 L200 26 L225 10 L250 23 L275 35 L300 44" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+      </svg>
+    </header>
+    <section id="today" aria-live="polite"><div class="card"><p class="muted">Cargando lo que te toca hoy…</p></div></section>
+    <section id="pushCard" hidden>
+      <div class="card ok-card" style="border-color:#E8590C">
+        <h3 style="color:#E8590C">Activa los avisos</h3>
+        <p>Así te salta una notificación en el móvil cuando te conteste o te deje la semana nueva.</p>
+        <button type="button" class="btn" id="pushBtn">Activar avisos</button>
+        <p id="pushMsg" style="font-size:.88rem;font-weight:600" aria-live="polite"></p>
+      </div>
+    </section>
+    <section id="hoyAvisos"></section>
+    <section id="lastFb"></section>
+    <div class="card">
+      <details id="install">
+        <summary>Instálala en el móvil como una app</summary>
+        <button type="button" class="btn" id="installBtn" hidden>Instalar la app</button>
+        <ol>
+          <li><b>Android:</b> abre este enlace en Chrome, toca los tres puntos de arriba y luego «Instalar app» (o «Añadir a pantalla de inicio»).</li>
+          <li><b>iPhone:</b> abre este enlace en Safari, toca Compartir (el cuadrado con la flecha) y luego «Añadir a pantalla de inicio».</li>
+          <li>Te quedará un icono como el de cualquier app. Cada vez que la abras verás lo que te toca hoy, y las semanas nuevas aparecerán solas.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+
+  <!-- PLAN -->
+  <div class="view" data-view="plan" hidden>
+    <header><div class="eyebrow">Tu plan</div><h1>Semana a semana</h1></header>
+    <div id="weeks" style="display:contents"></div>
+    <div id="extra" style="display:contents"></div>
+  </div>
+
+  <!-- PROGRESO -->
+  <div class="view" data-view="progreso" hidden>
+    <header><div class="eyebrow">Tu progreso</div><h1>Lo que llevas hecho</h1></header>
+    <section>
+      <div class="road" id="road" aria-hidden="true"><i id="roadFill" style="width:0"></i></div>
+      <div class="road-lab"><span id="roadA"></span><span id="roadTxt"></span><span id="roadB"></span></div>
+    </section>
+    <div class="tiles" id="tiles"></div>
+    <section class="card" id="stravaCard"><h3>Strava</h3><p class="muted">Cargando…</p></section>
+    <section class="card"><h3>Kilómetros por semana</h3><div class="bars" id="barsKm"></div></section>
+    <section class="card"><h3>Desnivel por semana</h3><div class="bars" id="barsD"></div></section>
+    <section class="card"><h3>Molestias</h3><p class="muted" style="font-size:.88rem">Lo más alto que me has dicho cada semana, de 0 a 10. Verde hasta 3; naranja de 4 a 5; rojo de 6 en adelante.</p><div class="knee" id="knee"></div></section>
+    <section><h2>Mensajes de tu preparador</h2><div id="fbList" style="display:flex;flex-direction:column;gap:12px"></div></section>
+  </div>
+
+  <!-- PREGÚNTAME -->
+  <div class="view" data-view="pregunta" hidden>
+    <header><div class="eyebrow">Pregúntame</div><h1>Cuéntame o pregúntame</h1><p class="muted">Cómo te ha ido una salida, una molestia, una duda de un ejercicio o de la comida. Te contesto cada día por la mañana (hacia las 8:00) y por la noche (hacia las 22:00).</p></header>
+    <div class="card alert" id="noKey2" hidden><h3>Falta activar tu app</h3><p>Abre una vez el enlace que te mandó David por WhatsApp. Después ya podrás escribirme desde aquí.</p></div>
+    <div class="chat" id="chat"></div>
+    <div class="ask">
+      <div class="chips" id="askChips"></div>
+      <div id="capPrev" hidden style="display:flex;gap:10px;align-items:center"><img id="capImg" alt="Captura elegida" style="max-height:110px;max-width:60%;border-radius:8px;border:1px solid var(--line)"><button type="button" class="btn ghost" id="capQuitar" style="min-height:40px;padding:6px 12px">Quitar</button></div>
+      <textarea id="askTxt" placeholder="Escribe aquí… o manda la captura de tu salida" aria-label="Tu mensaje"></textarea>
+      <div class="actions" style="gap:8px">
+        <label class="btn ghost" for="capFile" style="cursor:pointer">📷 Captura</label>
+        <input type="file" id="capFile" accept="image/*" hidden>
+        <button type="button" class="btn" id="askSend">Enviar</button>
+      </div>
+      <p id="askMsg" style="font-size:.88rem;font-weight:600" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <!-- RESUMEN -->
+  <div class="view" data-view="resumen" hidden>
+    <header><div class="eyebrow">Resumen de la semana</div><h1 id="resTitle">Cuéntame tu semana</h1><p class="muted">Rellénalo el domingo y pulsa «Enviar a mi preparador». Lo que pongas se guarda en tu móvil hasta que lo mandes. Con esto preparo tu semana siguiente, y mi respuesta te saldrá en «Hoy» y en «Progreso».</p></header>
+    <div class="card alert" id="noKey" hidden><h3>Falta activar tu app</h3><p>Abre una vez el enlace que te mandó David por WhatsApp. Después ya podrás enviar desde aquí y ver tu progreso.</p></div>
+    <div class="card ok-card" id="sentCard" hidden></div>
+    <form class="card" id="resForm" novalidate>
+      <div class="done-list" id="doneList"></div>
+      <div class="row3">
+        <div class="field"><label for="r-km">Km</label><input type="number" id="r-km" inputmode="decimal" min="0" step="0.1"></div>
+        <div class="field"><label for="r-d">Desnivel (m)</label><input type="number" id="r-d" inputmode="numeric" min="0"></div>
+        <div class="field"><label for="r-h">Horas</label><input type="text" id="r-h" placeholder="5 h 30"></div>
+      </div>
+      <div class="field"><label for="r-lado">¿Te molesta algo? Dónde</label><input type="text" id="r-lado" placeholder="Nada, rodilla izquierda, espalda…"></div>
+      <div class="field"><div class="lab">Molestia durante los entrenos</div><div class="scale" data-scale="rDur" data-min="0" data-max="10"></div></div>
+      <div class="field"><div class="lab">Molestia en las horas siguientes</div><div class="scale" data-scale="rDes" data-min="0" data-max="10"></div></div>
+      <div class="field"><div class="lab">Molestia al día siguiente</div><div class="scale" data-scale="rMan" data-min="0" data-max="10"></div></div>
+      <div class="field"><div class="lab">Esfuerzo de la semana</div><div class="hint">1 muy fácil, 10 al límite</div><div class="scale s10" data-scale="esf" data-min="1" data-max="10"></div></div>
+      <div class="field"><div class="lab">Cansancio</div><div class="hint">1 fresco, 10 reventado</div><div class="scale s10" data-scale="can" data-min="1" data-max="10"></div></div>
+      <div class="field"><div class="lab">Ganas de entrenar</div><div class="scale s10" data-scale="gan" data-min="1" data-max="10"></div></div>
+      <div class="row3">
+        <div class="field"><label for="r-sh">Sueño (h)</label><input type="number" id="r-sh" inputmode="decimal" min="0" max="12" step="0.5"></div>
+        <div class="field"><label for="r-peso">Peso (kg)</label><input type="number" id="r-peso" inputmode="decimal" step="0.1" placeholder="opcional"></div>
+      </div>
+      <div class="field"><label for="r-no">Entrenos que no pudiste hacer y por qué</label><textarea id="r-no"></textarea></div>
+      <div class="field"><label for="r-com">Comida: ¿algún problema?</label><textarea id="r-com"></textarea></div>
+      <div class="field"><label for="r-disp">Tu semana que viene: turnos, viajes, planes</label><textarea id="r-disp"></textarea></div>
+      <div class="field"><label for="r-txt">Cuéntame lo que quieras de la semana</label><textarea id="r-txt" placeholder="Cómo te has sentido, qué te ha costado, preguntas…"></textarea></div>
+      <div class="actions">
+        <button type="button" class="btn" id="sendDirect">Enviar a mi preparador</button>
+        <button type="button" class="btn ghost" id="copyRes">Copiar el resumen</button>
+      </div>
+      <p id="resMsg" style="font-size:.92rem;font-weight:600" aria-live="polite"></p>
+      <p class="muted" style="font-size:.85rem">¿Sin cobertura o algo falla? <a id="sendWa" href="#" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600">Mándalo por WhatsApp</a>.</p>
+    </form>
+  </div>
+
+</div>
+
+<nav class="tabs" aria-label="Secciones">
+  <a href="#hoy" data-tab="hoy"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Hoy</a>
+  <a href="#plan" data-tab="plan"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plan</a>
+  <a href="#pregunta" data-tab="pregunta"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 16.5v.01"/></svg>Pregúntame<span class="badge" id="badge" hidden></span></a>
+  <a href="#progreso" data-tab="progreso"><svg viewBox="0 0 24 24"><path d="M3 20l6-8 4 4 8-11"/><path d="M15 5h6v6"/></svg>Progreso</a>
+  <a href="#resumen" data-tab="resumen"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>Resumen</a>
+</nav>
+
+<script>
+{
+const now=new Date();let race=null,start=now,APP;
+const pad=n=>String(n).padStart(2,"0");
+const today=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
+const WD=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"],MO=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const day3=s=>{const x=new Date(s+"T12:00:00");return [WD[x.getDay()],x.getDate()+" "+MO[x.getMonth()]]};
+const mk=(t,p={},k=[])=>{const e=document.createElement(t);Object.assign(e,p);k.forEach(x=>e.append(x));return e};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem("e-"+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem("e-"+k,JSON.stringify(v))}catch(e){}}};
+let done=store.get("hechos",{});
+let P,ALL;
+const VIEWS=["hoy","plan","pregunta","progreso","resumen"];
+const SITE="https://davidruiz2414.github.io/benasque/entreno/";
+const SUPA="https://xkfpjvlloilcifpvvocg.supabase.co",ANON="sb_publishable_RvD6y4BnEtVVI9WcSoYVFA_uW6RnkF9";
+// La clave llega una sola vez en el enlace (#k=...), se guarda en el móvil y se quita de la dirección.
+const hk=/^#k=([A-Za-z0-9_-]{16,})$/.exec(location.hash);
+if(hk){store.set("clave",hk[1]);history.replaceState(null,"",location.pathname+"#hoy")}
+const CLAVE=store.get("clave",null);
+const rpc=(fn,args)=>fetch(SUPA+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:ANON,"Content-Type":"application/json"},body:JSON.stringify(args)})
+  .then(r=>{if(!r.ok)throw new Error("http "+r.status);return r.json()});
+let LOG=store.get("log-cache",[]);   // lo último que llegó, para verlo sin cobertura
+let ENVIOS=store.get("envios-cache",[]);
+let MSGS=store.get("msgs-cache",[]),VISTO=store.get("msgs-visto",0);
+let STRAVA=store.get("strava-cache",null),stravaAviso="";
+// cuándo llega mi respuesta: la tarea automática corre a las 8:00 y a las 22:00
+function cuandoRespondo(){const h=new Date().getHours();return h<8?"esta mañana, hacia las 8:00":h<22?"esta noche, hacia las 22:00":"mañana por la mañana, hacia las 8:00"}
+const horaCorta=s=>{const f=new Date(s);return WD[f.getDay()].toLowerCase()+" "+f.getDate()+" "+MO[f.getMonth()]+", "+pad(f.getHours())+":"+pad(f.getMinutes())};
+
+// ---------- vistas ----------
+function show(v){
+  document.querySelectorAll(".view").forEach(x=>x.hidden=x.dataset.view!==v);
+  document.querySelectorAll("nav.tabs a").forEach(a=>a.setAttribute("aria-current",a.dataset.tab===v?"page":"false"));
+  if(v==="pregunta"){marcarVisto();setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),50)}
+}
+function marcarVisto(){const m=Math.max(0,...MSGS.filter(x=>x.autor==="preparador").map(x=>x.id));if(m>VISTO){VISTO=m;store.set("msgs-visto",m)}pintarBadge()}
+function pintarBadge(){const n=MSGS.filter(x=>x.autor==="preparador"&&x.id>VISTO).length,b=document.getElementById("badge");b.hidden=!n;b.textContent=n}
+function route(){
+  const h=location.hash.slice(1);
+  const m=/^s(\d{4}-\d{2}-\d{2})$/.exec(h);
+  if(m){show("plan");const el=document.getElementById("s"+m[1]);if(el){el.querySelector("details").open=true;el.scrollIntoView({block:"start"})}return}
+  if(h.startsWith("strava-")){
+    stravaAviso={"strava-ok":"✓ Strava conectado. Ya tengo tus actividades.","strava-no":"No has dado permiso en Strava. Puedes volver a intentarlo cuando quieras.","strava-error":"No se ha podido conectar con Strava. Vuelve a intentarlo en un rato."}[h]||"";
+    history.replaceState(null,"",location.pathname+"#progreso");show("progreso");if(P)renderStrava();return}
+  show(VIEWS.includes(h)?h:"hoy");window.scrollTo(0,0);
+}
+
+// ---------- sesiones ----------
+function blocksOf(d){
+  const out=[];
+  if(d.items)out.push({t:P.tags[d.t],dur:d.dur,mat:d.mat,items:d.items});
+  (d.blocks||[]).concat(d.extra||[]).forEach(k=>out.push(P.blocks[k]));
+  return out;
+}
+function renderBlock(b){
+  const el=mk("div",{className:"block"});
+  el.append(mk("div",{className:"block-head"},[mk("h3",{textContent:b.t}),mk("span",{textContent:b.dur||""})]));
+  if(b.mat)el.append(mk("div",{className:"mat"},[mk("b",{textContent:"Material: "}),document.createTextNode(b.mat)]));
+  if(b.note)el.append(mk("p",{className:"note",textContent:b.note}));
+  el.append(mk("ol",{className:"ex"},b.items.map(([n,dose,cue,img])=>mk("li",{},[mk("div",{},[
+    mk("span",{className:"n",textContent:n}),mk("span",{className:"dose",textContent:dose}),
+    ...(img?[mk("img",{src:img,alt:n+": posición inicial (1) y final (2)",loading:"lazy",className:"ex-img",width:1376,height:768})]:[]),
+    ...(cue?[mk("div",{className:"cue",textContent:cue})]:[])])]))));
+  return el;
+}
+function setDone(id,v){done[id]=v;store.set("hechos",done);renderAll()}
+
+function renderToday(){
+  const box=document.getElementById("today");box.innerHTML="";
+  const d=ALL.find(x=>x.date===today),next=ALL.find(x=>x.date>today);
+  const title=now.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});
+  const head=mk("div",{className:"today-head"},[mk("div",{className:"eyebrow",textContent:"Hoy, "+title})]);
+  const body=mk("div",{className:"today-body"});
+  if(d){
+    head.append(mk("h2",{textContent:P.tags[d.t]}),mk("p",{textContent:d.sum}));
+    blocksOf(d).forEach(b=>body.append(renderBlock(b)));
+    body.append(mk("div",{className:"block food"},[mk("h3",{textContent:"Comida de hoy"}),mk("ul",{},(P.food[d.t]||[]).map(x=>mk("li",{textContent:x})))]));
+    if(d.t!=="descanso"){const c=mk("input",{type:"checkbox",id:"today-chk",checked:!!done[d.id]});c.onchange=()=>setDone(d.id,c.checked);
+      body.append(mk("label",{className:"done-row",htmlFor:"today-chk"},[c,document.createTextNode(done[d.id]?"Hecho ✓":"Marcar como hecho")]))}
+  }else if(next){
+    head.append(mk("h2",{textContent:today<ALL[0].date?"Mañana empezamos":"Hoy, descanso"}));
+    body.append(mk("div",{className:"block food"},[mk("h3",{textContent:"Comida de hoy"}),mk("ul",{},(P.food.descanso||[]).map(x=>mk("li",{textContent:x})))]));
+  }else{
+    head.append(mk("h2",{textContent:"Semana nueva en camino"}));
+    body.append(mk("p",{textContent:"Manda el resumen desde la pestaña «Resumen» y aquí aparecerá tu próxima semana."}));
+  }
+  if(next&&(!d||next.date!==today)){const [w,dm]=day3(next.date);body.append(mk("p",{className:"next",textContent:"Próximo: "+w+" "+dm+", "+P.tags[next.t].toLowerCase()+". "+next.sum}))}
+  if(new Date().getDay()===0&&!ENVIOS.find(x=>x.semana===currentWeek().n))body.append(mk("a",{className:"btn",href:"#resumen",textContent:"Hoy toca: mandar el resumen de la semana"}));
+  box.append(mk("div",{className:"card today"},[head,body]));
+  // último mensaje del preparador
+  const fbBox=document.getElementById("lastFb");fbBox.innerHTML="";
+  const last=LOG.slice(-1)[0];
+  if(last&&last.feedback)fbBox.append(mk("div",{className:"fb-mini"},[mk("div",{className:"eyebrow",textContent:"Último mensaje de tu preparador"}),mk("p",{textContent:last.feedback}),mk("a",{href:"#progreso",textContent:"Ver todos",style:"color:var(--accent);font-weight:600;font-size:.9rem"})]));
+}
+function renderWeeks(){
+  const host=document.getElementById("weeks");host.innerHTML="";
+  [...P.weeks].reverse().forEach(w=>{
+    const work=w.days.filter(d=>d.t!=="descanso"),n=work.filter(d=>done["d"+d.date]).length;
+    const card=mk("div",{className:"card"});
+    w.days.forEach(d=>{
+      const id="d"+d.date,[wd,dm]=day3(d.date);
+      const lab=mk("div",{className:"d"},[document.createTextNode(wd),mk("span",{textContent:dm})]);
+      const sum=mk("div",{className:"sum"},[mk("span",{className:"tag",textContent:P.tags[d.t]}),document.createTextNode(d.sum)]);
+      let first;
+      if(d.t==="descanso")first=mk("span");
+      else{first=mk("input",{type:"checkbox",id,checked:!!done[id]});first.setAttribute("aria-label","Hecho "+wd+" "+dm);first.onchange=()=>setDone(id,first.checked)}
+      const det=mk("details",{},[mk("summary",{textContent:"Ver la sesión completa"}),mk("div",{className:"sess"},blocksOf(d).map(renderBlock))]);
+      const cal=mk("a",{className:"cal",href:gcal(d),target:"_blank",rel:"noopener",textContent:"＋ Añadir a mi calendario"});
+      card.append(mk("div",{id:"s"+d.date,className:"day"+(d.date===today?" is-today":"")+(done[id]?" done":"")},[mk("div",{className:"day-row"},[first,lab,sum]),det,cal]));
+    });
+    host.append(mk("section",{className:"week"},[
+      mk("div",{className:"week-head"},[mk("h2",{textContent:"Semana "+w.n}),mk("span",{className:"prog",textContent:n+" de "+work.length+" hechos"})]),
+      mk("p",{className:"muted",textContent:w.txt}),card]));
+  });
+}
+// Evento de Google Calendar ya rellenado. A las 7:00 para que el aviso por defecto (30 min antes) salte a las 6:30.
+function gcal(d){
+  const ymd=d.date.replace(/-/g,""),link=SITE+"#s"+d.date;
+  const title=d.t==="descanso"?"Descanso":"Entreno: "+P.tags[d.t];
+  const details=d.sum+"\n\nSesión completa con dibujos:\n"+link+"\n\nComida de hoy:\n- "+(P.food[d.t]||[]).join("\n- ");
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE"+
+    "&text="+encodeURIComponent(title)+"&dates="+ymd+"T070000/"+ymd+"T071500&ctz=Europe/Madrid"+
+    "&details="+encodeURIComponent(details);
+}
+
+// ---------- progreso ----------
+const fmtN=n=>n==null?"—":n.toLocaleString("es-ES");
+function kneeClass(v){return v==null?"k-na":v<=3?"k-ok":v<=5?"k-mid":"k-bad"}
+function renderProgress(){
+  const log=LOG;
+  document.getElementById("road").parentElement.hidden=!race;
+  const pct=race?Math.max(0,Math.min(100,(now-start)/(race-start)*100)):0;
+  document.getElementById("roadFill").style.width=pct.toFixed(1)+"%";
+  document.getElementById("roadTxt").textContent=Math.round(pct)+" % del camino";
+  const past=ALL.filter(d=>d.t!=="descanso"&&d.date<=today),hechos=past.filter(d=>done[d.id]).length;
+  const sum=k=>log.some(x=>x[k]!=null)?log.reduce((a,x)=>a+(x[k]||0),0):null;
+  const tiles=[[log.length,"semanas completadas"],[fmtN(sum("km")),"km anotados"],[fmtN(sum("dplus")),"m de desnivel"],[hechos+"/"+past.length,"entrenos marcados"]];
+  const T=document.getElementById("tiles");T.innerHTML="";
+  tiles.forEach(([v,l])=>T.append(mk("div",{className:"tile"},[mk("b",{textContent:String(v)}),mk("span",{textContent:l})])));
+  const bars=(id,key,unit)=>{
+    const host=document.getElementById(id);host.innerHTML="";
+    const max=Math.max(1,...log.map(x=>x[key]||0));
+    if(!log.some(x=>x[key]!=null)){host.append(mk("p",{className:"muted",textContent:"Aparecerá cuando anotes "+(key==="km"?"los km":"el desnivel")+" en tu resumen del domingo."}));return}
+    log.forEach(x=>host.append(mk("div",{className:"bar"},[mk("span",{textContent:"S"+x.w}),
+      mk("div",{className:"track"},[mk("div",{className:"fill",style:"width:"+((x[key]||0)/max*100)+"%"})]),
+      mk("span",{className:"v",textContent:x[key]==null?"—":fmtN(x[key])+" "+unit})])));
+  };
+  bars("barsKm","km","km");bars("barsD","dplus","m");
+  const K=document.getElementById("knee");K.innerHTML="";
+  if(!log.length)K.append(mk("p",{className:"muted",textContent:"Aparecerá con tu primer resumen."}));
+  log.forEach(x=>{const r=x.rodilla||{},vals=[r.durante,r.despues,r.manana].filter(v=>v!=null),v=vals.length?Math.max(...vals):null;
+    K.append(mk("div",{},[mk("b",{className:kneeClass(v),textContent:v==null?"—":String(v)}),mk("span",{textContent:"S"+x.w+""})]))});
+  const F=document.getElementById("fbList");F.innerHTML="";
+  if(!CLAVE)F.append(mk("p",{className:"muted",textContent:"Abre una vez el enlace que te mandó David por WhatsApp para ver aquí tu historial y mis mensajes."}));
+  else if(!log.length)F.append(mk("p",{className:"muted",textContent:"Cuando mandes tu primer resumen, aquí tendrás mi respuesta."}));
+  [...log].reverse().forEach(x=>{const [,a]=day3(x.desde),[,b]=day3(x.hasta);
+    F.append(mk("div",{className:"card fb"},[mk("h3",{textContent:"Semana "+x.w+" ("+a+" - "+b+")"}),
+      ...(x.texto?[mk("p",{className:"said",textContent:"Me contaste: "+x.texto})]:[]),
+      mk("div",{className:"coach"},[mk("b",{textContent:"Tu preparador"}),mk("p",{textContent:x.feedback||"Respuesta en camino."})])]))});
+}
+
+// ---------- resumen ----------
+const R=store.get("resumen-borrador",{});
+const saveR=()=>{store.set("resumen-borrador",R);updateSend()};
+function currentWeek(){
+  return P.weeks.find(w=>w.days[0].date<=today&&today<=w.days[w.days.length-1].date)||P.weeks.filter(w=>w.days[0].date<=today).slice(-1)[0]||P.weeks[0];
+}
+function setupForm(){
+  document.querySelectorAll("[data-scale]").forEach(box=>{
+    const k=box.dataset.scale,min=+box.dataset.min,max=+box.dataset.max;box.innerHTML="";
+    box.setAttribute("role","group");
+    for(let i=min;i<=max;i++){const b=mk("button",{type:"button",className:"chip",textContent:String(i)});
+      b.setAttribute("aria-pressed",R[k]===i?"true":"false");
+      b.onclick=()=>{R[k]=R[k]===i?null:i;box.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b&&R[k]===i?"true":"false"));saveR()};
+      box.append(b)}
+  });
+  document.querySelectorAll("[data-chips]").forEach(box=>{
+    const k=box.dataset.chips;box.innerHTML="";
+    box.dataset.opts.split("|").forEach(o=>{const b=mk("button",{type:"button",className:"chip",textContent:o});
+      b.setAttribute("aria-pressed",R[k]===o?"true":"false");
+      b.onclick=()=>{R[k]=R[k]===o?null:o;box.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c.textContent===R[k]?"true":"false"));saveR()};
+      box.append(b)})
+  });
+  ["r-lado","r-km","r-d","r-h","r-sh","r-peso","r-no","r-com","r-disp","r-txt"].forEach(id=>{
+    const el=document.getElementById(id);el.value=R[id]??"";el.oninput=()=>{R[id]=el.value;saveR()}});
+  document.getElementById("copyRes").onclick=e=>{const t=buildText(),b=e.currentTarget;
+    navigator.clipboard.writeText(t).then(()=>b.textContent="Copiado ✓").catch(()=>{document.getElementById("resMsg").textContent="No se ha podido copiar. Usa el botón de WhatsApp."})};
+  document.getElementById("noKey").hidden=!!CLAVE;
+  const sb=document.getElementById("sendDirect"),msg=document.getElementById("resMsg");
+  sb.onclick=async()=>{
+    if(!CLAVE){document.getElementById("noKey").hidden=false;msg.textContent="";return}
+    const w=currentWeek(),hechos=w.days.filter(d=>d.t!=="descanso"&&done["d"+d.date]).map(d=>d.date);
+    sb.disabled=true;msg.style.color="";msg.textContent="Enviando…";
+    try{
+      const r=await rpc("enviar_resumen",{p_clave:CLAVE,p_semana:w.n,p_datos:{...R,lado:R["r-lado"]||"",hechos},p_texto:buildText()});
+      if(!r.ok)throw new Error(r.error);
+      msg.textContent="";
+      ENVIOS=ENVIOS.filter(x=>x.semana!==w.n).concat({semana:w.n,enviado_en:new Date().toISOString()});store.set("envios-cache",ENVIOS);showSent();
+      document.getElementById("sentCard").scrollIntoView({behavior:"smooth",block:"start"});
+    }catch(e){
+      msg.style.color="var(--bad)";
+      msg.textContent=String(e.message).includes("clave")?"Tu app no está activada: abre el enlace que te mandó David.":"No se ha podido enviar (¿sin cobertura?). Tu resumen sigue guardado: vuelve a intentarlo luego o mándalo por WhatsApp.";
+    }finally{sb.disabled=false}
+  };
+  updateSend();showSent();
+}
+function buildText(){
+  const w=currentWeek(),[,a]=day3(w.days[0].date),[,b]=day3(w.days[w.days.length-1].date);
+  const work=w.days.filter(d=>d.t!=="descanso"),hechos=work.filter(d=>done["d"+d.date]);
+  const v=k=>R[k]==null||R[k]===""?"—":R[k];
+  const L=["*Resumen semana "+w.n+"* ("+a+" - "+b+")",
+    "Entrenos marcados en la app: "+hechos.length+" de "+work.length+(hechos.length?" ("+hechos.map(d=>day3(d.date)[0]).join(", ")+")":""),
+    "• Km: "+v("r-km")+"   • Desnivel: "+v("r-d")+" m   • Horas: "+v("r-h"),
+    "• Molestias ("+v("r-lado")+"): durante "+v("rDur")+"/10, después "+v("rDes")+"/10, al día siguiente "+v("rMan")+"/10",
+    "• Esfuerzo "+v("esf")+"/10   • Cansancio "+v("can")+"/10   • Ganas "+v("gan")+"/10",
+    "• Sueño: "+v("r-sh")+" h   • Peso: "+v("r-peso")+" kg"];
+  if(R["r-no"])L.push("• No pude hacer: "+R["r-no"]);
+  if(R["r-com"])L.push("• Comida: "+R["r-com"]);
+  if(R["r-disp"])L.push("• Semana que viene: "+R["r-disp"]);
+  if(R["r-txt"])L.push("• Comentario: "+R["r-txt"]);
+  return L.join("\n");
+}
+function updateSend(){
+  if(!P)return;
+  const w=currentWeek();document.getElementById("resTitle").textContent="Tu semana "+w.n;
+  const work=w.days.filter(d=>d.t!=="descanso"),hechos=work.filter(d=>done["d"+d.date]).length;
+  document.getElementById("doneList").textContent="Has marcado "+hechos+" de "+work.length+" entrenos de esta semana en la app. Se incluyen solos en el resumen.";
+  document.getElementById("sendWa").href="https://wa.me/?text="+encodeURIComponent(buildText());
+}
+
+// aviso grande de «recibido» en Resumen y en Hoy, mientras no haya respuesta de esa semana
+function showSent(){
+  if(!P)return;
+  const w=currentWeek(),e=ENVIOS.find(x=>x.semana===w.n),card=document.getElementById("sentCard"),av=document.getElementById("hoyAvisos");
+  const contestada=LOG.some(x=>x.w===w.n&&x.feedback);
+  document.getElementById("sendDirect").textContent=e?"Volver a enviar (solo si has cambiado algo)":"Enviar a mi preparador";
+  av.innerHTML="";card.hidden=!e;card.innerHTML="";
+  if(!e)return;
+  const cuando=contestada?"Ya te he contestado: lo tienes en «Hoy» y en «Progreso».":"Te contesto "+cuandoRespondo()+", junto con tu semana nueva. No hace falta que lo vuelvas a enviar.";
+  card.append(mk("h3",{textContent:"✓ Recibido"}),mk("p",{textContent:"Tu resumen de la semana "+w.n+" me llegó el "+horaCorta(e.enviado_en)+"."}),mk("p",{textContent:cuando}));
+  if(!contestada)av.append(mk("div",{className:"card ok-card"},[mk("h3",{textContent:"✓ Tu resumen me ha llegado"}),mk("p",{textContent:"Lo recibí el "+horaCorta(e.enviado_en)+". "+cuando})]));
+}
+// ---------- strava ----------
+const dur=s=>{s=s||0;const h=Math.floor(s/3600),m=Math.round(s%3600/60);return h?h+" h "+pad(m):m+" min"};
+const lunes=d=>{const x=new Date(d);x.setHours(12,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x.toISOString().slice(0,10)};
+function renderStrava(){
+  const c=document.getElementById("stravaCard");c.innerHTML="";
+  c.append(mk("h3",{textContent:"Mis salidas"}));
+  if(stravaAviso)c.append(mk("p",{style:"font-weight:600;color:"+(stravaAviso.startsWith("✓")?"var(--ok)":"var(--bad)"),textContent:stravaAviso}));
+  if(!CLAVE){c.append(mk("p",{className:"muted",textContent:"Abre una vez el enlace que te mandó David para ver aquí tus salidas."}));return}
+  const S=STRAVA;
+  if(!S){c.append(mk("p",{className:"muted",textContent:"Sin conexión ahora mismo. Vuelve a abrir la app con cobertura."}));return}
+  if(!S.conectado&&!(S.actividades||[]).length){
+    c.append(mk("p",{textContent:"Después de cada salida, haz una captura de la actividad en Strava o en Garmin (donde se vean km, desnivel, tiempo, ritmo y pulso) y mándamela desde «Pregúntame» con el botón 📷. Saco los datos y aquí te saldrán tus salidas y tus semanas."}));
+    c.append(mk("a",{className:"btn",href:"#pregunta",textContent:"📷 Mandar una captura"}));
+  }
+  if(S.app&&!S.conectado){
+    c.append(mk("p",{textContent:"Conecta tu Strava y tu preparador verá tus salidas con todos los datos (km, desnivel, ritmo, pulso) sin que tengas que apuntarlos."}));
+    const b=mk("button",{type:"button",className:"btn",textContent:"Conectar con Strava",style:"background:#FC4C02;border-color:#FC4C02;color:#fff"});
+    b.onclick=async()=>{b.disabled=true;try{const r=await rpc("strava_inicio",{p_clave:CLAVE});if(!r.ok)throw new Error(r.error);
+      location.href="https://www.strava.com/oauth/authorize?client_id="+encodeURIComponent(r.client_id)+"&response_type=code&approval_prompt=auto&scope=read,activity:read_all"+
+        "&redirect_uri="+encodeURIComponent(SUPA+"/functions/v1/strava")+"&state="+r.state}catch(e){b.disabled=false;stravaAviso="No se ha podido abrir Strava ("+e.message+").";renderStrava()}};
+    c.append(b)}
+  if(!(S.actividades||[]).length)return;
+  // Strava da la hora local de la salida marcada como UTC: se le quita la zona para no sumar horas
+  const A=(S.actividades||[]).map(a=>({...a,fecha:String(a.fecha).replace(/(Z|[+-]00:?00)$/,"")}));
+  // semanas (lunes a domingo), las 6 últimas
+  const sem={};A.forEach(a=>{const k=lunes(a.fecha);(sem[k]=sem[k]||{km:0,d:0,s:0,n:0});sem[k].km+=+a.km||0;sem[k].d+=+a.dplus||0;sem[k].s+=a.mov_s||0;sem[k].n++});
+  const ks=Object.keys(sem).sort().slice(-6),max=Math.max(1,...ks.map(k=>sem[k].km));
+  if(S.conectado)c.append(mk("p",{className:"muted",style:"font-size:.85rem",textContent:"Strava conectado ✓"+(S.ultima_sync?" Última actualización: "+horaCorta(S.ultima_sync)+".":"")}));
+  else c.append(mk("p",{className:"muted",style:"font-size:.85rem",textContent:"Sacado de las capturas que me mandas. Sigue mandándolas después de cada salida (botón 📷 en «Pregúntame»)."}));
+  if(!A.length)c.append(mk("p",{className:"muted",textContent:"Aún no hay actividades en los últimos 4 meses."}));
+  else{
+    c.append(mk("h3",{textContent:"Por semanas",style:"font-size:.95rem;margin-top:4px"}));
+    const bars=mk("div",{className:"bars"});
+    ks.forEach(k=>{const x=sem[k],[,dm]=day3(k);bars.append(mk("div",{className:"bar"},[mk("span",{textContent:dm}),
+      mk("div",{className:"track"},[mk("div",{className:"fill",style:"width:"+(x.km/max*100)+"%;background:#FC4C02"})]),
+      mk("span",{className:"v",textContent:x.km.toFixed(1)+" km"})]));
+      bars.append(mk("p",{className:"muted",style:"font-size:.78rem;margin:-4px 0 2px 54px",textContent:"+"+Math.round(x.d)+" m, "+dur(x.s)+", "+x.n+" salida"+(x.n>1?"s":"")}))});
+    c.append(bars);
+    c.append(mk("h3",{textContent:"Últimas salidas",style:"font-size:.95rem;margin-top:4px"}));
+    A.slice(0,8).forEach(a=>{const ritmo=a.km>0?(a.mov_s/60/a.km):0;
+      c.append(mk("div",{style:"border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:2px"},[
+        mk("b",{textContent:a.nombre||a.tipo}),
+        mk("span",{className:"muted",style:"font-size:.85rem",textContent:horaCorta(a.fecha)+"  "+a.km+" km  +"+(a.dplus||0)+" m  "+dur(a.mov_s)+(ritmo?"  "+Math.floor(ritmo)+":"+pad(Math.round(ritmo%1*60))+" /km":"")+(a.fc?"  ♥ "+a.fc+(a.fcmax?" (máx "+a.fcmax+")":""):"")})]))});
+  }
+  if(!S.conectado)return;
+  const u=mk("button",{type:"button",className:"btn ghost",textContent:"Actualizar ahora"});
+  u.onclick=async()=>{u.disabled=true;u.textContent="Actualizando…";try{await rpc("strava_actualizar",{p_clave:CLAVE});setTimeout(()=>syncRemote(),6000)}catch(e){}setTimeout(()=>{u.disabled=false;u.textContent="Actualizar ahora"},7000)};
+  c.append(u);
+}
+// ---------- pregúntame ----------
+function renderChat(){
+  const c=document.getElementById("chat");c.innerHTML="";
+  document.getElementById("noKey2").hidden=!!CLAVE;
+  if(!MSGS.length)c.append(mk("p",{className:"muted",textContent:"Aún no me has escrito nada. Cuéntame cómo te ha ido hoy o pregúntame lo que quieras."}));
+  MSGS.forEach(m=>{
+    const yo=m.autor==="fernando";
+    const foto=m.captura_id?[fotoCaptura(m.captura_id)]:[];
+    const b=mk("div",{className:"bub "+(yo?"yo":"el")},[...(yo?[]:[mk("b",{textContent:"Tu preparador"})]),...foto,document.createTextNode(m.texto),mk("small",{textContent:horaCorta(m.enviado_en)})]);
+    c.append(b);
+  });
+  const pend=MSGS.length&&MSGS[MSGS.length-1].autor==="fernando";
+  if(pend)c.append(mk("p",{className:"muted",style:"align-self:flex-end;font-size:.82rem",textContent:"✓ Recibido. Te contesto "+cuandoRespondo()+"."}));
+  pintarBadge();
+}
+const CAPS={};let CAP=null;
+// la foto se pide al servidor solo cuando se pinta (y se queda en memoria mientras la app esté abierta)
+function fotoCaptura(id){
+  const img=mk("img",{className:"chat-img",alt:"Captura de la salida",loading:"lazy"});
+  if(CAPS[id])img.src=CAPS[id];
+  else if(CLAVE)rpc("ver_captura",{p_clave:CLAVE,p_id:id}).then(u=>{if(typeof u==="string"&&u.startsWith("data:image/")){CAPS[id]=u;img.src=u}}).catch(()=>{img.alt="Captura (sin conexión)"});
+  return img;
+}
+// reduce la foto en el móvil antes de mandarla: lado largo de 1600 px, JPEG
+function reducir(file){
+  return new Promise((ok,ko)=>{
+    const u=URL.createObjectURL(file),im=new Image();
+    im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),cv=document.createElement("canvas");
+      cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);
+      let d=cv.toDataURL("image/jpeg",.82);if(d.length>2400000)d=cv.toDataURL("image/jpeg",.6);ok(d)};
+    im.onerror=()=>{URL.revokeObjectURL(u);ko(new Error("no es una imagen"))};im.src=u;
+  });
+}
+function setupChat(){
+  const prev=document.getElementById("capPrev"),cf=document.getElementById("capFile");
+  const quitar=()=>{CAP=null;prev.hidden=true;cf.value=""};
+  document.getElementById("capQuitar").onclick=quitar;
+  cf.onchange=async()=>{const f=cf.files[0];if(!f)return;
+    try{CAP=await reducir(f);document.getElementById("capImg").src=CAP;prev.hidden=false;prev.style.display="flex"}
+    catch(e){quitar();document.getElementById("askMsg").textContent="Esa imagen no se puede abrir. Prueba con otra captura."}};
+  const ideas=["Hoy he salido y…","Me molesta…","Duda de un ejercicio:","Duda de comida:"],t=document.getElementById("askTxt"),m=document.getElementById("askMsg"),b=document.getElementById("askSend");
+  t.value=store.get("ask-borrador","");t.oninput=()=>store.set("ask-borrador",t.value);
+  ideas.forEach(i=>{const ch=mk("button",{type:"button",className:"chip",textContent:i});ch.onclick=()=>{t.value=i+" ";t.focus();store.set("ask-borrador",t.value)};document.getElementById("askChips").append(ch)});
+  b.onclick=async()=>{
+    const txt=t.value.trim();
+    if(!CLAVE){document.getElementById("noKey2").hidden=false;return}
+    if(!txt&&!CAP){m.style.color="var(--bad)";m.textContent="Escribe algo o elige una captura antes de enviar.";return}
+    b.disabled=true;m.style.color="";m.textContent=CAP?"Enviando la captura…":"Enviando…";
+    try{
+      const r=CAP?await rpc("enviar_captura",{p_clave:CLAVE,p_texto:txt,p_imagen:CAP}):await rpc("enviar_mensaje",{p_clave:CLAVE,p_texto:txt});
+      if(!r.ok)throw new Error(r.error);
+      if(r.captura_id)CAPS[r.captura_id]=CAP;
+      MSGS=MSGS.concat({id:r.id,enviado_en:r.enviado_en||new Date().toISOString(),autor:"fernando",texto:txt||"Te mando la captura de mi salida",captura_id:r.captura_id||null});store.set("msgs-cache",MSGS);
+      t.value="";store.set("ask-borrador","");m.textContent="";CAP=null;prev.hidden=true;cf.value="";renderChat();window.scrollTo(0,document.body.scrollHeight);
+    }catch(e){
+      m.style.color="var(--bad)";
+      m.textContent=String(e.message).includes("clave")?"Tu app no está activada: abre el enlace que te mandó David.":"No se ha podido enviar (¿sin cobertura?). Tu mensaje sigue escrito: vuelve a intentarlo en un rato.";
+    }finally{b.disabled=false}
+  };
+}
+async function syncRemote(){
+  if(!CLAVE)return;
+  try{
+    const [log,env,msgs,stv]=await Promise.all([rpc("mi_progreso",{p_clave:CLAVE}),rpc("mis_envios",{p_clave:CLAVE}),rpc("mis_mensajes",{p_clave:CLAVE}),rpc("mi_strava",{p_clave:CLAVE}).catch(()=>null)]);
+    if(stv){STRAVA=stv;store.set("strava-cache",STRAVA)}
+    if(Array.isArray(log)){LOG=log.map(x=>({...x,km:x.km==null?null:Number(x.km)}));store.set("log-cache",LOG)}
+    if(Array.isArray(env)){ENVIOS=env;store.set("envios-cache",ENVIOS)}
+    if(Array.isArray(msgs)){MSGS=msgs;store.set("msgs-cache",MSGS)}
+    renderAll();if(location.hash==="#pregunta")marcarVisto();
+  }catch(e){/* sin cobertura: se queda lo de la caché */}
+}
+function renderAll(){
+  const open=[...document.querySelectorAll("#weeks details")].map(x=>x.open);
+  renderToday();renderWeeks();renderProgress();updateSend();showSent();renderChat();renderStrava();
+  document.querySelectorAll("#weeks details").forEach((x,i)=>{if(open[i])x.open=true});
+}
+// cabecera, fases, reglas y alimentación salen del plan de cada persona
+function pintarMeta(){
+  const M=P.meta||{},f=s=>{const [,d]=day3(s);return d};
+  start=new Date((M.inicio||P.weeks[0].days[0].date)+"T00:00:00");race=M.fecha_objetivo?new Date(M.fecha_objetivo+"T07:00:00"):null;
+  document.getElementById("hTit").textContent=M.titulo||"Tu plan";
+  const left=race?Math.ceil((race-now)/864e5):-1;
+  document.getElementById("hCount").hidden=left<0;document.getElementById("days").textContent=left>0?left:"¡Hoy!";
+  document.getElementById("hFacts").replaceChildren(...(M.datos||[]).map(x=>mk("span",{textContent:x})));
+  if(race){document.getElementById("roadA").textContent=f(start.toLocaleDateString("sv"));document.getElementById("roadB").textContent=f(M.fecha_objetivo)}
+  const X=document.getElementById("extra");X.innerHTML="";
+  const sec=(t,...k)=>X.append(mk("section",{},[mk("h2",{textContent:t}),...k]));
+  const lista=a=>mk("div",{className:"card"},[mk("ul",{className:"clean"},a.map(x=>mk("li",{},[mk("b",{textContent:x.t+" "}),document.createTextNode(x.p)])))]);
+  if((M.reglas||[]).length)sec("Tus reglas",lista(M.reglas));
+  if((M.pendientes||[]).length)sec("Pendiente",lista(M.pendientes));
+  if((M.fases||[]).length){const tr=(c,a,p={})=>mk("tr",p,a.map(x=>mk(c,{textContent:x||""})));
+    sec("El camino",mk("div",{className:"card scroll"},[mk("table",{},[mk("thead",{},[tr("th",["Fase","Fechas","Volumen","Sesión larga"])]),
+      mk("tbody",{},M.fases.map(x=>tr("td",[x.fase,x.fechas,x.volumen,x.larga],{className:today>=x.desde&&today<=x.hasta?"now":""})))])]))}
+  if((M.alimentacion||[]).length)sec("Alimentación",mk("div",{className:"grid2"},M.alimentacion.map(x=>mk("div",{className:"card"},[mk("h3",{textContent:x.t}),mk("p",{textContent:x.p})]))));
+}
+// ---------- alta: enlace, cuestionario y espera ----------
+// Campos: [clave, pregunta, tipo, opciones, obligatorio]. tipo: t texto, a texto largo, n número, d fecha, o una opción, m varias
+const PASOS=[
+ {t:"Antes de empezar",p:"Vas a recibir un plan de entreno y alimentación a tu medida. Lee esto primero.",
+  info:["Tus respuestas (incluidas las de salud), mensajes y capturas se guardan en una base de datos privada y solo se usan para preparar y seguir tu plan.","El plan se prepara con ayuda de inteligencia artificial. No es un médico ni un dietista y no sustituye a ninguno.","Puedes pedir que borremos todos tus datos cuando quieras, escribiéndolo en «Pregúntame» o a David.","Si algo te duele o te encuentras mal, para y consulta a un médico."],
+  c:[["consiento","He leído lo anterior, tengo 18 años o más y doy mi consentimiento para que se usen mis datos de salud","o",["Sí, acepto"],1]]},
+ {t:"Sobre ti",c:[["nombre","¿Cómo te llamas?","t",0,1],["edad","Edad","n",0,1],["sexo","Sexo","o",["Hombre","Mujer"],1],["altura","Altura (cm)","n",0,1],["peso","Peso (kg)","n",0,1],["cintura","Contorno de cintura (cm), si lo sabes","n"],["pueblo","¿Dónde vives?","t",0,1]]},
+ {t:"Tu salud (1)",p:"Contesta con sinceridad: de esto depende que el plan sea seguro.",
+  c:[["s_corazon","¿Un médico te ha dicho alguna vez que tienes un problema de corazón?","o",["No","Sí"],1],["s_pecho","¿Notas dolor o presión en el pecho al hacer esfuerzo o en reposo?","o",["No","Sí"],1],["s_mareo","¿Te mareas, pierdes el equilibrio o te has desmayado en el último año?","o",["No","Sí"],1],["s_tension","¿Tomas medicación para la tensión o el corazón?","o",["No","Sí"],1],["s_medico","¿Te ha dicho un médico que no hagas ejercicio o solo con supervisión?","o",["No","Sí"],1],["s_aire","¿Te falta el aire de forma rara o tienes palpitaciones?","o",["No","Sí"],1]]},
+ {t:"Tu salud (2)",c:[["enfermedades","Enfermedades: diabetes, colesterol, asma, tiroides… o «ninguna»","a",0,1],["lesiones","Lesiones y operaciones, antiguas o actuales (dónde y cuándo)","a",0,1],["dolores","¿Te duele algo ahora? Dónde y cuánto de 0 a 10","a",0,1],["medicacion","Medicación que tomas","a"],["revision","Última revisión médica o prueba de esfuerzo","t"],["sueno","Horas que duermes","n",0,1],["habitos","Tabaco y alcohol","t",0,1]]},
+ {t:"Cómo entrenas ahora",c:[["experiencia","¿Desde cuándo haces deporte?","o",["Empiezo ahora","Menos de 1 año","1 a 3 años","Más de 3 años"],1],["deportes","¿Qué deportes o entrenos haces?","a",0,1],["dias_ahora","Días que entrenas por semana","o",["0","1","2","3","4","5","6","7"],1],["km","Kilómetros por semana (si corres, andas o vas en bici)","t"],["desnivel","Desnivel por semana, si lo sabes","t"],["larga","La salida o sesión más larga del último mes","t"],["marcas","Marcas o tiempos (5 km, 10 km, maratón, pesos…)","a"],["fuerza","¿Has hecho fuerza o pesas?","o",["Nunca","Algo","A menudo"],1],["pulso","Pulso en reposo, si lo sabes","n"]]},
+ {t:"Tu objetivo",c:[["objetivo","¿Qué quieres conseguir?","m",["Terminar una carrera","Mejorar marca","Perder grasa","Ganar músculo","Mejorar salud","Ponerme en forma"],1],["objetivo_txt","Explícamelo con tus palabras","a",0,1],["carrera","¿Tienes alguna carrera o prueba a la vista? Nombre","t"],["carrera_fecha","Fecha de la carrera","d"],["carrera_datos","Distancia, desnivel, tiempo límite y enlace","a"],["otras","Otras carreras durante el año","a"],["peso_obj","Peso al que te gustaría llegar, si quieres","n"]]},
+ {t:"Tu disponibilidad",c:[["dias","¿Qué días puedes entrenar?","m",["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"],1],["min_entre","Minutos que tienes entre semana","n",0,1],["min_finde","Minutos que tienes el fin de semana","n",0,1],["hora","¿A qué hora sueles poder?","o",["Mañana temprano","Mediodía","Tarde","Noche","Depende del día"],1],["trabajo","Tu trabajo y horario (sentado, de pie, turnos…)","a",0,1],["sitio","¿Dónde puedes entrenar?","m",["Gimnasio","Casa","Calle","Montaña","Piscina"],1],["material","Material que tienes (mancuernas, bici, máquina, bastones…)","a",0,1],["reloj","Reloj o app que usas","t"]]},
+ {t:"Tu comida",c:[["comidas","¿Qué comidas haces y a qué hora?","a",0,1],["dia_tipo","Cuéntame un día normal de comida: desayuno, comida, cena y picoteo","a",0,1],["alergias","Alergias o intolerancias, o «ninguna»","t",0,1],["no_come","Lo que no comes o no te gusta","a"],["dieta","Tipo de alimentación","o",["De todo","Vegetariana","Vegana","Sin cerdo","Otra"],1],["cocina","¿Quién cocina y cuánto tiempo tienes?","t"],["agua","Agua al día","t"],["suplementos","Suplementos que tomas","t"],["cambiar","¿Qué te gustaría mejorar de tu alimentación?","a"]]},
+ {t:"Para terminar",c:[["mas","¿Algo más que deba saber? Miedos, gustos, lo que no soportas…","a"]]}
+];
+const RIESGO=["s_corazon","s_pecho","s_mareo","s_tension","s_medico","s_aire"];
+const F=store.get("ficha-borrador",{});let paso=store.get("ficha-paso",0);
+function altaBox(){document.body.classList.add("enalta");const a=document.getElementById("alta");a.hidden=false;a.innerHTML="";return a}
+function pedirEnlace(){
+  const a=altaBox(),i=mk("input",{type:"text",placeholder:"Pega aquí tu enlace"}),m=mk("p",{className:"note"});i.setAttribute("aria-label","Tu enlace personal");
+  const b=mk("button",{type:"button",className:"btn",textContent:"Entrar"});
+  b.onclick=()=>{const k=/#k=([A-Za-z0-9_-]{16,})/.exec(i.value);if(!k){m.textContent="Ese enlace no vale. Cópialo entero, tal como te llegó.";return}store.set("clave",k[1]);location.reload()};
+  a.append(mk("header",{},[mk("h1",{textContent:"Entra con tu enlace"})]),mk("div",{className:"card"},[mk("p",{textContent:"Pega el enlace personal que te mandó David."}),i,b,m]));
+}
+function campo([k,q,tipo,ops]){
+  const box=mk("div",{className:"field"},[mk("label",{className:"lab",textContent:q})]);
+  const guardar=()=>store.set("ficha-borrador",F);
+  if(tipo==="o"||tipo==="m"){
+    const ch=mk("div",{className:"chips"});ch.setAttribute("role","group");ch.setAttribute("aria-label",q);
+    const on=o=>tipo==="m"?(F[k]||[]).includes(o):F[k]===o;
+    const pintar=()=>[...ch.children].forEach(c=>c.setAttribute("aria-pressed",on(c.textContent)?"true":"false"));
+    ops.forEach(o=>{const c=mk("button",{type:"button",className:"chip",textContent:o});
+      c.onclick=()=>{F[k]=tipo==="m"?(on(o)?F[k].filter(x=>x!==o):[...(F[k]||[]),o]):o;guardar();pintar()};ch.append(c)});
+    pintar();box.append(ch);
+  }else{
+    const e=mk(tipo==="a"?"textarea":"input",tipo==="a"?{}:{type:tipo==="n"?"number":tipo==="d"?"date":"text"});
+    if(tipo==="n")e.inputMode="decimal";
+    e.id="q-"+k;box.firstChild.htmlFor=e.id;e.value=F[k]??"";e.oninput=()=>{F[k]=e.value;guardar()};box.append(e);
+  }
+  return box;
+}
+function cuestionario(){
+  paso=Math.min(paso,PASOS.length-1);
+  const a=altaBox(),s=PASOS[paso],m=mk("p",{className:"note"});m.setAttribute("aria-live","polite");
+  const card=mk("div",{className:"card"},[...(s.p?[mk("p",{textContent:s.p})]:[]),...(s.info?[mk("ul",{className:"clean"},s.info.map(x=>mk("li",{textContent:x})))]:[]),...s.c.map(campo),m]);
+  const ir=n=>{paso=n;store.set("ficha-paso",n);cuestionario();window.scrollTo(0,0)};
+  const acc=mk("div",{className:"actions"});
+  if(paso){const at=mk("button",{type:"button",className:"btn ghost",textContent:"Atrás"});at.onclick=()=>ir(paso-1);acc.append(at)}
+  const last=paso===PASOS.length-1;
+  const sig=mk("button",{type:"button",className:"btn",textContent:last?"Enviar mi cuestionario":"Siguiente"});
+  sig.onclick=async()=>{
+    const falta=s.c.find(([k,,,,req])=>req&&(F[k]==null||!String(F[k]).trim()));
+    if(falta){m.textContent="Te falta contestar: "+falta[1];return}
+    if(s.c.some(c=>c[0]==="edad")&&!(Number.isInteger(+F.edad)&&+F.edad>=18&&+F.edad<100)){m.textContent="Este plan es solo para mayores de 18 años. Revisa la edad.";return}
+    if(!last)return ir(paso+1);
+    sig.disabled=true;m.textContent="Enviando…";
+    try{const r=await rpc("enviar_ficha",{p_clave:CLAVE,p_ficha:{...F,riesgo:RIESGO.filter(k=>F[k]==="Sí")}});
+      if(!r.ok)throw new Error(r.error);
+      APP={...APP,ficha:true};store.set("app-cache",APP);espera();window.scrollTo(0,0)}
+    catch(e){sig.disabled=false;m.textContent="No se ha podido enviar (¿sin cobertura?). Tus respuestas están guardadas: vuelve a intentarlo."}
+  };
+  acc.append(sig);
+  const prog=mk("div",{className:"road"},[mk("i",{style:"width:"+((paso+1)/PASOS.length*100)+"%"})]);
+  a.append(mk("header",{},[mk("div",{className:"eyebrow",textContent:"Paso "+(paso+1)+" de "+PASOS.length}),mk("h1",{textContent:s.t}),prog]),card,acc);
+}
+function espera(){
+  const a=altaBox(),riesgo=RIESGO.some(k=>F[k]==="Sí");
+  a.append(mk("header",{},[mk("h1",{textContent:"Cuestionario recibido"})]),
+    mk("div",{className:"card ok-card"},[mk("h3",{textContent:"✓ Ya lo tengo"}),mk("p",{textContent:"Voy a revisarlo con calma y preparar tu plan. Aparecerá aquí mismo, normalmente en menos de un día."})]),
+    ...(riesgo?[mk("div",{className:"card alert"},[mk("h3",{textContent:"Consulta a tu médico"}),mk("p",{textContent:"Has marcado algo que debe ver un médico antes de entrenar. Pide cita y, mientras tanto, no hagas esfuerzos fuertes."})])]:[]),
+    document.getElementById("pushCard"),
+    mk("div",{className:"card"},[document.getElementById("install")]));
+  document.getElementById("install").open=true;pintarPush();
+}
+addEventListener("hashchange",route);
+const conPlan=()=>APP&&APP.plan&&APP.plan.weeks&&APP.plan.weeks.length;
+function arrancar(){P=APP.plan;P.blocks=P.blocks||{};ALL=P.weeks.flatMap(w=>w.days.map(d=>({...d,id:"d"+d.date})));pintarMeta();setupForm();setupChat();renderAll();route();syncRemote()}
+function pintarAlta(){if(!APP.ficha)cuestionario();else espera()}
+async function cargar(){
+  if(!CLAVE)return pedirEnlace();
+  APP=store.get("app-cache",null);
+  try{const r=await rpc("mi_app",{p_clave:CLAVE});if(!r){store.set("clave",null);return pedirEnlace()}APP=r;store.set("app-cache",r)}catch(e){/* sin cobertura */}
+  if(!APP){const a=altaBox();a.append(mk("div",{className:"card"},[mk("p",{textContent:"No hay conexión. Vuelve a abrir la app con cobertura."})]));return}
+  if(conPlan())arrancar();else pintarAlta();
+}
+// al volver a la app: recarga si cambió el día, llegó el plan o hay semanas nuevas
+async function revisar(){
+  if(!CLAVE)return;
+  try{const r=await rpc("mi_app",{p_clave:CLAVE});if(r&&JSON.stringify(r.plan)!==JSON.stringify(APP&&APP.plan)){store.set("app-cache",r);location.reload()}}catch(e){}
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(new Date().getDate()!==now.getDate())location.reload();else{revisar();if(P)syncRemote()}});
+// instalación como app
+let instEv=null;const ib=document.getElementById("installBtn");
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEv=e;ib.hidden=false;document.getElementById("install").open=true});
+ib.onclick=async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice;instEv=null;ib.hidden=true};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+// ---------- avisos en el móvil ----------
+const VAPID="BMAR3BdDn9sIUGiWO8vBDTmkqHF5Z-t4_sI1VlEJcQYeCnNPLf_j7c8oTKHwzj2Xe9m8zyUIs4l7XWvVlyi7rpM";
+const b64=s=>{const p="=".repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+const pushOk="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+async function suscribir(){
+  const reg=await navigator.serviceWorker.ready;
+  const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(VAPID)});
+  const r=await rpc("guardar_aviso",{p_clave:CLAVE,p_sub:sub.toJSON()});
+  if(!r.ok)throw new Error(r.error);
+  store.set("avisos-ok",true);
+}
+function pintarPush(){document.getElementById("pushCard").hidden=!(pushOk&&CLAVE&&!(Notification.permission==="granted"&&store.get("avisos-ok",false)))}
+document.getElementById("pushBtn").onclick=async()=>{
+  const m=document.getElementById("pushMsg");m.style.color="";m.textContent="Activando…";
+  try{
+    const p=await Notification.requestPermission();
+    if(p!=="granted"){m.style.color="var(--bad)";m.textContent="Has dicho que no a los avisos. Para activarlos: Ajustes del móvil → Aplicaciones → Mi plan (o Chrome) → Notificaciones → Permitir, y vuelve a pulsar el botón.";return}
+    await suscribir();m.textContent="";pintarPush();
+    document.getElementById("hoyAvisos").prepend(mk("div",{className:"card ok-card"},[mk("h3",{textContent:"✓ Avisos activados"}),mk("p",{textContent:"Te avisaré en el móvil cada vez que te conteste."})]));
+  }catch(e){m.style.color="var(--bad)";m.textContent="No se han podido activar ("+e.message+"). Prueba otra vez con cobertura."}
+};
+pintarPush();
+// si ya dio permiso, se renueva la suscripción en silencio (el móvil la cambia a veces)
+if(pushOk&&CLAVE&&Notification.permission==="granted")suscribir().then(pintarPush).catch(()=>{});
+cargar();
+}
+</script>
+</body></html>
