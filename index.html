@@ -361,7 +361,7 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e)
 let done=store.get("plan-benasque",{});
 let P,ALL;
 const VIEWS=["hoy","plan","pregunta","progreso","resumen"];
-const SITE="https://davidruiz2414.github.io/benasque/";
+const SITE=location.origin+location.pathname;
 const SUPA="https://xkfpjvlloilcifpvvocg.supabase.co",ANON="sb_publishable_RvD6y4BnEtVVI9WcSoYVFA_uW6RnkF9";
 // La clave llega una sola vez en el enlace (#k=...), se guarda en el móvil y se quita de la dirección.
 const hk=/^#k=([A-Za-z0-9_-]{16,})$/.exec(location.hash);
