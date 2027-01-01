@@ -1107,9 +1107,23 @@
         },
         {
           "date": "2027-01-01",
+          "t": "descanso",
+          "sum": "Descanso. La salida suave la haces mañana sábado.",
+          "dur": "",
+          "mat": "",
+          "items": [
+            [
+              "Descanso",
+              "todo el día",
+              "Nada de entreno."
+            ]
+          ]
+        },
+        {
+          "date": "2027-01-02",
           "t": "montana",
-          "sum": "50 min muy suaves con unos 100 m de desnivel. Es Año Nuevo: si no puedes, pásalo al sábado.",
-          "dur": "50 min",
+          "sum": "40-50 min muy suaves con unos 100 m de desnivel. Sin apretar: mañana toca la larga.",
+          "dur": "40-50 min",
           "mat": "Zapatillas de trail, bastones, agua, cortavientos y móvil.",
           "items": [
             [
@@ -1126,20 +1140,6 @@
               "Al terminar",
               "5 min",
               "Estira gemelos y cuádriceps, 30 s cada uno."
-            ]
-          ]
-        },
-        {
-          "date": "2027-01-02",
-          "t": "descanso",
-          "sum": "Descanso. Mañana toca la salida larga, más corta esta semana.",
-          "dur": "",
-          "mat": "",
-          "items": [
-            [
-              "Descanso",
-              "todo el día",
-              "Nada de entreno (salvo que ayer no pudieras salir: entonces haz hoy la montaña suave)."
             ]
           ]
         },
